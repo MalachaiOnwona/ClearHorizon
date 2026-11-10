@@ -220,7 +220,8 @@ def result_dict(r: CycleResult) -> dict[str, any] {
         "alerts": [{"signal": a.signal, "severity": a.severity, "funding_risk": a.funding_risk, "date_raised": a.raised, "days_before_opening": a.days_before, "official_url": a.url, "summary": a.summary, "document": a.document, "fixture": a.fixture} for a in r.alerts],
         "unmapped_lines": [{"key": u.key, "name": u.name, "before": u.before, "after": u.after, "rule_would_say": u.signal, "change": u.change} for u in r.unmapped],
         "errors": r.errors,
-        "missing_fixtures": r.missing
+        "missing_fixtures": r.missing,
+        "warning": "topic-to-line mapping probably wrong; see BACKTEST_RULES.md 'Open issue'" if r.key == "fy2026" else ""
     };
 }
 
@@ -253,5 +254,10 @@ def format_result(r: CycleResult) -> str {
         lines.append("   error: " + e);
     }
     lines.append("   " + r.verdict);
+    if r.key == "fy2026" {
+        lines.append("   WARNING: the topic-to-line mapping is probably wrong (BACKTEST_RULES.md, 'Open issue'): the");
+        lines.append("   scholarship's own MEF line (finalidad 0303726, ex Beca Presidente de la Republica) grew +4.1% in");
+        lines.append("   FY2026, so with that mapping this cycle would FAIL. Pending the project owner's decision.");
+    }
     return "\n".join(lines);
 }

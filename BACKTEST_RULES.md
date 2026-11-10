@@ -85,3 +85,33 @@ Every fixture file is a snapshot of an official document or official data, store
 - the sha256 of the retrieved content
 
 Nothing is synthesized. If a needed document cannot be retrieved, the backtest reports the gap rather than substituting data.
+
+## Open issue (found after the rules were fixed): the topic mapping is probably wrong
+
+*Added 2026-11-10, after the first replay. The rules above are unchanged. This section records evidence that undermines the mapping, pending the project owner's decision.*
+
+**1. This scholarship is not a special-modality undergraduate award.**
+- The 2025 bases (RDE N° 022-2025-MINEDU/VMGI-PRONABEC) define Beca Generación del Bicentenario as a modality of **Beca Posgrado** (Reglamento of Ley 29837, art. 16): the "Beca para Maestría y Doctorado".
+- Decreto Supremo N° 014-2020-MINEDU renamed the former **Beca Presidente de la República** to Beca Generación del Bicentenario.
+- MEF's PP 0122 documentation ties activity `5004963` (special modality) to PP 0122, the undergraduate access program. So the "why this line" justification above is not supported by evidence.
+
+**2. MEF's open-data files have a finer level than Consulta Amigable: META/FINALIDAD.**
+- Extracts of the 2024–2026 files are in `fixtures/mef-opendata/`.
+- In PRONABEC's executing unit, one line carries the scholarship's former name: finalidad `0303726`, OTORGAMIENTO DE BECAS A LOS ESTUDIANTES DE BECA PRESIDENTE DE LA REPUBLICA, under APNOP activity `5001061`.
+- It is very likely the scholarship's own line. Its PIA:
+
+| FY | PIA (S/) | change | rule 1 says |
+|---|---|---|---|
+| 2024 | 40,672,069 | | |
+| 2025 | 45,617,617 | +12.2% | `budget_increase` (not funding risk) |
+| 2026 | 47,485,658 | +4.1% | no signal |
+
+**Consequence.** Mapped to its own line, the scholarship's opening budget did **not** fall for FY2026.
+- Under these unchanged rules, the FY2026 cycle would raise **no** funding-risk alert, so the backtest would **fail**.
+- The negative control would still pass.
+
+The −5.6% cut the backtest currently reports is on a line that probably funds other scholarships.
+
+**What the public data does and does not show.** The FY2026 shortfall reported by PRONABEC was money for a **new 2026 call** (S/ 13.5M requested later through a crédito suplementario and not granted). The PIA does not separate new calls from continuing scholars, so no public PIA line went to zero.
+
+**Status.** The backtest prints a warning about this until the mapping is decided.

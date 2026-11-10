@@ -35,3 +35,9 @@ To refresh them, run `jac run cli record mef-budget --as-of 2025-06-01` and `--a
 ## `congreso/`
 
 `bill_list-*.json` holds bills matching `beca`, `pronabec` or `bicentenario` for the 2026–2031 Chamber of Deputies (D), the Senate (S), and the 2021–2026 unicameral Congress (C), with their status at recording time. They were recorded with `jac run cli record congreso`.
+
+## `mef-opendata/`
+
+`budget_pia_meta-{2024,2025,2026}-117-1438.json` are extracts of MEF's open-data spending files (`fs.datosabiertos.mef.gob.pe/datastorefiles/<year>-Gasto*.csv`, about 9–10 GB each). Each one is the full file streamed, filtered to the rows of executing unit PROGRAMA NACIONAL DE BECAS Y CREDITO EDUCATIVO, with `MONTO_PIA` summed by FINALIDAD (the META level, finer than Consulta Amigable). `source_file_sha256` is the hash of the whole streamed file.
+
+Regenerate with `jac run scripts/mef_opendata.jac <year> <file>`. These files are evidence for the open issue in BACKTEST_RULES.md and are not used by the pipeline.
