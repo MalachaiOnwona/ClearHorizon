@@ -11,6 +11,8 @@ import from cli.commands.common { EXIT_OK, EXIT_FAILURE, EXIT_USAGE, bold, dim, 
 import from cli.commands.server { DEFAULT_SERVER, run_login, run_alerts }
 import from cli.commands.local { run_check, run_smoke }
 import from core.topics { TOPICS }
+import from core.eval { run_eval, format_report, read_labels, planned_llm_calls, EVAL_DIR }
+import from core.env { llm_ready, model_name }
 
 glob PROG: str = "clearhorizon";
 
@@ -25,6 +27,8 @@ obj Invocation {
         register: bool = False,
         unread: bool = False,
         topic: str = "",
+        llm: bool = False,
+        yes: bool = False,
         as_json: bool = False;
 }
 
@@ -51,6 +55,9 @@ def build_parser -> argparse.ArgumentParser {
     lg.add_argument("--register", action="store_true", help="create the account first");
     al = commands.add_parser("alerts", help="your alerts from the running server, each with its official source URL");
     al.add_argument("--unread", action="store_true", help="only unread alerts");
+    ev = commands.add_parser("eval", help="accuracy of the document classifier on eval/labels.csv (verified rows only)");
+    ev.add_argument("--llm", action="store_true", help="use the model classifier (costs API calls; needs --yes)");
+    ev.add_argument("--yes", action="store_true", help="confirm the API calls for --llm");
     commands.add_parser("smoke-llm", help="ONE real model call on a recorded bill (cached afterwards); prints API usage");
     return parser;
 }
@@ -68,6 +75,8 @@ def parse_args(argv: list[str]) -> Invocation {
         register=bool(getattr(ns, "register", False)),
         unread=bool(getattr(ns, "unread", False)),
         topic=str(getattr(ns, "topic", "") or ""),
+        llm=bool(getattr(ns, "llm", False)),
+        yes=bool(getattr(ns, "yes", False)),
         as_json=bool(getattr(ns, "as_json", False))
     );
 }
@@ -125,6 +134,33 @@ def run_sources(inv: Invocation) -> int {
     return EXIT_OK;
 }
 
+def run_eval_cmd(inv: Invocation) -> int {
+    labels = os.path.join(EVAL_DIR, "labels.csv");
+    if not os.path.isfile(labels) {
+        warn(red(f"{PROG}: no {os.path.relpath(labels, PROJECT_DIR)}"));
+        return EXIT_USAGE;
+    }
+    if inv.llm {
+        if not llm_ready() {
+            warn(red("--llm needs ANTHROPIC_API_KEY in .env and CLEARHORIZON_LLM=on"));
+            return EXIT_USAGE;
+        }
+        rows = [r for r in read_labels(labels) if r.verified == "yes"];
+        n = planned_llm_calls(rows);
+        if not inv.yes {
+            print(f"--llm would send up to {n} documents to {model_name()} (cached answers are free). Re-run with --yes to proceed.");
+            return EXIT_USAGE;
+        }
+    }
+    rep = run_eval(inv.llm);
+    if inv.as_json {
+        print(json.dumps({"mode": rep.mode, "model": rep.model, "scored": rep.scored, "accuracy": rep.accuracy, "topic_accuracy": rep.topic_accuracy, "per_class": rep.per_class, "confusion": rep.confusion, "unverified": rep.unverified, "invalid": rep.invalid, "wrong": [{"doc_id": p.doc_id, "gold": p.gold, "pred": p.pred, "method": p.method} for p in rep.wrong], "usage": rep.usage}, indent=2));
+    } else {
+        print(format_report(rep));
+    }
+    return EXIT_OK if rep.scored and rep.accuracy >= 0.8 else EXIT_FAILURE;
+}
+
 def dispatch(inv: Invocation) -> int {
     if inv.command == "backtest" {
         return run_backtest_cmd(inv);
@@ -150,6 +186,9 @@ def dispatch(inv: Invocation) -> int {
     }
     if inv.command == "alerts" {
         return run_alerts(inv.server, inv.as_json, inv.unread);
+    }
+    if inv.command == "eval" {
+        return run_eval_cmd(inv);
     }
     if inv.command == "smoke-llm" {
         return run_smoke(inv.as_json);
