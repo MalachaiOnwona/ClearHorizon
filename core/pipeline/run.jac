@@ -7,6 +7,7 @@ that collects what happened. run_pipeline() is the single entry point used by
 the 6-hourly schedule, the "check now" endpoint, the CLI and the backtest.
 """
 import logging;
+import hashlib;
 import from uuid { UUID }
 import from jaclang { JacRuntime as Jac }
 import from core.graph {
@@ -357,9 +358,9 @@ walker ClassifyDocs {
     }
 }
 
-def alert_exists(w: Watch, doc_id: str, signal: str, evidence: str) -> bool {
+def alert_exists(w: Watch, doc_id: str, signal: str, evidence: str, replay: bool) -> bool {
     for a in [w ->:Raised:->] {
-        if a.document_id == doc_id and a.signal == signal and a.evidence == evidence {
+        if a.document_id == doc_id and a.signal == signal and a.evidence == evidence and a.replay == replay {
             return True;
         }
     }
@@ -378,11 +379,12 @@ def make_alert(prun: PipelineRun | None, rec: Recipient, w: Watch, nl: NewLink, 
         }
         return None;
     }
-    if alert_exists(w, doc.id, nl.about.signal, nl.about.evidence) {
+    is_replay = replay or doc.fixture;
+    if alert_exists(w, doc.id, nl.about.signal, nl.about.evidence, is_replay) {
         return None;
     }
     a = Alert(
-        id="A" + doc.id[:10] + str(abs(hash(nl.about.signal + nl.about.evidence + w.topic_key)) % 100000),
+        id=("R" if is_replay else "A") + hashlib.sha256(f"{doc.id}|{nl.about.signal}|{nl.about.evidence}|{w.topic_key}".encode("utf-8")).hexdigest()[:15],
         topic_key=nl.topic.key,
         topic_name=nl.topic.name,
         signal=nl.about.signal,
@@ -398,7 +400,7 @@ def make_alert(prun: PipelineRun | None, rec: Recipient, w: Watch, nl: NewLink, 
         document_title=doc.title,
         published=doc.published,
         created=now(),
-        replay=replay or doc.fixture
+        replay=is_replay
     );
     w +>:Raised:+> a;
     a +>:CausedBy:+> doc;

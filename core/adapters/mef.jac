@@ -237,6 +237,35 @@ def spanish_date(text: str) -> str {
     return f"{m.group(3)}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}";
 }
 
+"""Budget laws never change once published, so their text is cached on disk by URL
+(.cache/sources/). The provenance says when the official PDF was retrieved."""
+def law_text(source_key: str, url: str) -> tuple[str, str, str] {
+    import os;
+    import from core.env { PROJECT_DIR }
+    d = os.path.join(PROJECT_DIR, ".cache", "sources");
+    base = os.path.join(d, hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]);
+    if os.path.isfile(base + ".txt") and os.path.isfile(base + ".json") {
+        with open(base + ".json", "r", encoding="utf-8") as fh {
+            meta: dict[str, any] = json.load(fh);
+        }
+        with open(base + ".txt", "r", encoding="utf-8") as fh {
+            return (fh.read(), str(meta.get("pdf_sha256", "")), str(meta.get("retrieved_at", "")));
+        }
+    }
+    pdf = http_get_bytes(source_key, url, 180);
+    text = pdf_text(source_key, pdf);
+    digest = hashlib.sha256(pdf).hexdigest();
+    when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime());
+    os.makedirs(d, exist_ok=True);
+    with open(base + ".txt", "w", encoding="utf-8") as fh {
+        fh.write(text);
+    }
+    with open(base + ".json", "w", encoding="utf-8") as fh {
+        json.dump({"url": url, "pdf_sha256": digest, "retrieved_at": when}, fh);
+    }
+    return (text, digest, when);
+}
+
 def pdf_text(source_key: str, data: bytes) -> str {
     try {
         import from pypdf { PdfReader }
@@ -294,8 +323,7 @@ obj MefBudgetAdapter(SourceAdapter) {
             law = self.laws.get(y);
             if law {
                 try {
-                    pdf = http_get_bytes(self.key, law[1], 180);
-                    text = pdf_text(self.key, pdf);
+                    (text, pdf_digest, retrieved) = law_text(self.key, law[1]);
                 } except FetchError as e {
                     errors.append(e.detail);
                     continue;
@@ -308,8 +336,8 @@ obj MefBudgetAdapter(SourceAdapter) {
                         content_type="text/plain; kind=budget_law",
                         fetched_at=time.time(),
                         available_on=spanish_date(text[:4000]),
-                        meta={"kind": "budget_law", "year": str(y), "law": law[0], "pdf_sha256": hashlib.sha256(pdf).hexdigest()},
-                        provenance=f"live · {law[1]} · sha256 {sha256_text(text)[:16]}"
+                        meta={"kind": "budget_law", "year": str(y), "law": law[0], "pdf_sha256": pdf_digest},
+                        provenance=f"official PDF retrieved {retrieved} · sha256 {pdf_digest[:16]}"
                     )
                 );
             } else {

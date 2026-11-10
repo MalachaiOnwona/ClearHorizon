@@ -15,7 +15,7 @@ import from core.env { PROJECT_DIR }
 import from core.graph { Hub, User, Watch, Alert, Follows, HasSource, Published }
 import from core.adapters.base { FixtureAdapter, SourceAdapter, load_fixture }
 import from core.adapters.mef { MefBudgetAdapter }
-import from core.pipeline.run { Recipient, run_pipeline }
+import from core.pipeline.run { Recipient, PipelineRun, run_pipeline }
 import from core.pipeline.diff { classify_line_change, fmt_pct }
 
 glob FIXTURE_DIR: str = os.path.join(PROJECT_DIR, "fixtures", "mef-budget"),
@@ -125,33 +125,57 @@ def unmapped_lines(paths: list[str]) -> list[UnmappedLine] {
     return out;
 }
 
-def run_cycle(c: Cycle) -> CycleResult {
-    res = CycleResult(key=c.key, label=c.label, expected_opening=c.expected_opening, opening_basis=c.opening_basis, expect_funding_risk=c.expect_funding_risk);
+def cycle_paths(c: Cycle) -> tuple[list[str], list[str]] {
     paths: list[str] = [];
+    missing: list[str] = [];
     for f in c.fixtures {
         p = os.path.join(FIXTURE_DIR, f);
         if os.path.isfile(p) {
             paths.append(p);
         } else {
-            res.missing.append(f);
+            missing.append(f);
         }
     }
-    if res.missing {
-        res.verdict = "cannot run: missing fixtures " + ", ".join(res.missing) + " (record them with `jac run cli record mef-budget`)";
-        return res;
-    }
+    return (paths, missing);
+}
+
+"""Replay a cycle's fixtures into a hub, one pipeline run per publication date up to
+the expected opening. Used by the backtest and by the web app's replay button."""
+def replay_into(c: Cycle, paths: list[str], hub: Hub, recipients: list[Recipient]) -> list[tuple[str, PipelineRun]] {
     fa = FixtureAdapter(key="mef-budget", kind="budget", name="MEF (fixtures)", url="https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx", inner=MefBudgetAdapter(), paths=paths);
     adapters: dict[str, SourceAdapter] = {"mef-budget": fa};
-    hub = Hub();
-    user = User(email="backtest@local");
-    w = Watch(topic_key=TOPIC_KEY);
-    user +>:Follows:+> w;
+    out: list[tuple[str, PipelineRun]] = [];
     dates = sorted({load_fixture(p).available_on for p in paths});
     for d in dates {
         if d > c.expected_opening {
             continue;
         }
-        prun = run_pipeline(hub, adapters, [Recipient(user=user)], as_of=d, use_llm=False, replay=True);
+        out.append((d, run_pipeline(hub, adapters, recipients, as_of=d, use_llm=False, replay=True)));
+    }
+    return out;
+}
+
+def get_cycle(key: str) -> Cycle | None {
+    for c in CYCLES {
+        if c.key == key {
+            return c;
+        }
+    }
+    return None;
+}
+
+def run_cycle(c: Cycle) -> CycleResult {
+    res = CycleResult(key=c.key, label=c.label, expected_opening=c.expected_opening, opening_basis=c.opening_basis, expect_funding_risk=c.expect_funding_risk);
+    (paths, res.missing) = cycle_paths(c);
+    if res.missing {
+        res.verdict = "cannot run: missing fixtures " + ", ".join(res.missing) + " (record them with `jac run cli record mef-budget`)";
+        return res;
+    }
+    hub = Hub();
+    user = User(email="backtest@local");
+    w = Watch(topic_key=TOPIC_KEY);
+    user +>:Follows:+> w;
+    for (d, prun) in replay_into(c, paths, hub, [Recipient(user=user)]) {
         res.errors.extend(prun.errors);
         for a in prun.alerts {
             res.alerts.append(

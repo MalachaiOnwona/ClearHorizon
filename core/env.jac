@@ -69,4 +69,8 @@ def llm_ready -> bool {
 
 with entry {
     load_env();
+    # The pipeline is a long-running writer that commits as it goes. Jac's optimistic
+    # read-only unit tier would replay a whole endpoint after its first write (same
+    # setting as diffwalker; see jaseci-labs/jac#10234).
+    os.environ.setdefault("JAC_DB_RO_UNITS", "0");
 }
