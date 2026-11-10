@@ -15,6 +15,7 @@ level that cannot be read raises FetchError.
 """
 import re;
 import io;
+import hashlib;
 import json;
 import html;
 import time;
@@ -62,6 +63,7 @@ sem BudgetScope.path = "Row code prefixes to pick at each level: government leve
 
 """Official URL of each year's budget law PDF (published by MEF, El Peruano edition)."""
 glob BUDGET_LAWS: dict[int, list[str]] = {
+         2024: ["Ley N° 31953", "https://cdn.www.gob.pe/uploads/document/file/7525015/6397562-ley-de-presupuesto-del-sector-publico.pdf"],
          2025: ["Ley N° 32185", "https://mef.gob.pe/contenidos/presu_publ/anexos/ppto2025/Ley_N_32185-LeydePpto2025.pdf"],
          2026: ["Ley N° 32513", "https://mef.gob.pe/contenidos/presu_publ/anexos/ppto2026/Ley_N_32513-LeydePpto2026.pdf"]
      },
@@ -292,7 +294,8 @@ obj MefBudgetAdapter(SourceAdapter) {
             law = self.laws.get(y);
             if law {
                 try {
-                    text = pdf_text(self.key, http_get_bytes(self.key, law[1], 180));
+                    pdf = http_get_bytes(self.key, law[1], 180);
+                    text = pdf_text(self.key, pdf);
                 } except FetchError as e {
                     errors.append(e.detail);
                     continue;
@@ -305,7 +308,7 @@ obj MefBudgetAdapter(SourceAdapter) {
                         content_type="text/plain; kind=budget_law",
                         fetched_at=time.time(),
                         available_on=spanish_date(text[:4000]),
-                        meta={"kind": "budget_law", "year": str(y), "law": law[0]},
+                        meta={"kind": "budget_law", "year": str(y), "law": law[0], "pdf_sha256": hashlib.sha256(pdf).hexdigest()},
                         provenance=f"live · {law[1]} · sha256 {sha256_text(text)[:16]}"
                     )
                 );
