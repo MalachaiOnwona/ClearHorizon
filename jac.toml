@@ -49,3 +49,6 @@ theme_color = "#0f766e"
 
 [apps.cli.check.lint]
 ignore = ["no-print"]
+
+[dependencies.pypi]
+pypdf = "~=7.0"
