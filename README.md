@@ -126,7 +126,7 @@ Secrets go in `.env` (gitignored) or the environment, never in code.
 
 ```bash
 jac check          # whole workspace
-jac test tests/    # adapters (on fixtures), rules, pipeline, classifier (MockLLM), backtest, eval metrics
+jac test -d tests  # adapters (on fixtures), rules, pipeline, classifier (MockLLM), backtest, eval metrics
 jac test core/pipeline/diff.jac core/pipeline/classify.jac
 ```
 
