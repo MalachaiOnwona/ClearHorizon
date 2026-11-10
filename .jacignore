@@ -1,0 +1,4 @@
+# Data trees that are not Jac source.
+fixtures/
+eval/
+tuning/

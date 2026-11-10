@@ -1,0 +1,51 @@
+[project]
+name = "clearhorizon"
+default-app = "web"
+jac-version = "==0.38.3"
+
+[apps.web]
+kind = "web-app"
+entry-point = "web.main"
+
+[apps.cli]
+kind = "cli"
+entry-point = "cli.main"
+
+# The cheapest model that classifies well enough: classification is a closed-set
+# choice over a short document. Results are cached by document hash
+# (.cache/classify/), so a document is never classified twice.
+[byllm.model]
+default_model = "anthropic/claude-haiku-5-5"
+
+[byllm.call_params]
+timeout = 60.0
+max_output_retries = 2
+max_tokens = 800
+
+# The pipeline runs every 6 hours (see core/pipeline/schedule.jac).
+[scale.scheduler]
+enabled = true
+
+[serve]
+host = "127.0.0.1"
+
+[database]
+indexes = { Document = ["id"], Alert = ["id"], Source = ["key"], Topic = ["key"] }
+
+[dependencies]
+
+[dependencies.npm]
+"@tailwindcss/vite" = "^4.1.17"
+tailwindcss = "^4.1.17"
+
+[client.vite]
+plugins = ["tailwindcss()"]
+lib_imports = ["import tailwindcss from '@tailwindcss/vite'"]
+
+[client.app_meta_data]
+title = "ClearHorizon - alerts for Peruvian budget and policy changes"
+description = "Watches official Peruvian sources (MEF budget data, El Peruano, Congress) and alerts you when something affecting your topic changes."
+theme_color = "#0f766e"
+
+[apps.cli.check.lint]
+ignore = ["no-print"]

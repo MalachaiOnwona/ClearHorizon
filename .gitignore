@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ClearHorizon / Jac
+.jac/
+node_modules/
+.cache/
+*.log
+.jac-status.json
