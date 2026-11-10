@@ -27,3 +27,11 @@ Each `*.json` file was produced by `jac run cli record <source>`, which runs the
 Law texts were extracted from the PDFs with pypdf. Ligature and spacing artifacts of the PDF text layer are left as extracted; the rules normalize them.
 
 To refresh them, run `jac run cli record mef-budget --as-of 2025-06-01` and `--as-of 2026-06-01`.
+
+## `elperuano/`
+
+`gazette_day-*.json` holds the El Peruano listings (Normas Legales and Edición Extraordinaria) for 2–4 Dec 2025, including the full text of norms whose summary or issuing entity mentions an education or scholarship term. They were recorded with `jac run cli record elperuano --as-of 2025-12-04`.
+
+## `congreso/`
+
+`bill_list-*.json` holds bills matching `beca`, `pronabec` or `bicentenario` for the 2026–2031 Chamber of Deputies (D), the Senate (S), and the 2021–2026 unicameral Congress (C), with their status at recording time. They were recorded with `jac run cli record congreso`.

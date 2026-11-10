@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "FIXTURE: recorded snapshot of an official source, for tests and backtests. Not live data. Produced by `jac run cli record`; do not edit by hand.",
+ "note": "recorded with as_of=today",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:15Z",
+ "sha256": "0beeebb80f402fcea5b2108c2a6d13893797c5026fca31c459a2b1005c0c939a",
+ "available_on": "2026-11-10",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2026",
+  "id": "2026-S"
+ },
+ "body": "{\"bills\": [], \"chamber\": \"S\", \"period\": 2026, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}
