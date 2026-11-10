@@ -3,19 +3,20 @@
 Scans the day listings of a date range and keeps:
   - every norm whose summary or issuing entity mentions a scholarship/education
     term (candidates for relevant labels and for near misses), with full text;
-  - a seeded random sample of other norms (clear negatives).
+  - a deterministic sample of other norms (clear negatives).
 Each candidate is written to eval/candidates/<op>.json with its official URL,
 retrieval time and sha256. Labels are added by hand in eval/labels.csv.
 
-    jac run scripts/collect_eval.jac 2025-11-15 2026-03-15 6
+    jac run scripts/collect_eval.jac 2025-11-01 2026-04-30 100
 
-The last argument is the number of random negatives to keep per 30 days.
+The last argument k keeps a deterministic 1-in-k sample of the other norms as
+negatives. eval/candidates/_scan_log.json records every day/edition scanned;
+re-running skips the ones already scanned ok and retries failed ones.
 """
 import sys;
 import os;
 import json;
 import time;
-import random;
 import from datetime { date, timedelta }
 import from core.env { PROJECT_DIR }
 import from core.adapters.elperuano { ElPeruanoAdapter }
@@ -50,50 +51,72 @@ def write(out_dir: str, ad: ElPeruanoAdapter, hit: dict[str, any], text: str, wh
     }
 }
 
+"""Deterministic 1-in-k sample of other norms by their id (stable across reruns)."""
+def sampled(op: str, k: int) -> bool {
+    import hashlib;
+    return k > 0 and int(hashlib.sha256(op.encode("utf-8")).hexdigest()[:8], 16) % k == 0;
+}
+
 with entry:__main__ {
     start = date.fromisoformat(sys.argv[1]);
     end = date.fromisoformat(sys.argv[2]);
-    per30 = int(sys.argv[3]) if len(sys.argv) > 3 else 6;
+    k = int(sys.argv[3]) if len(sys.argv) > 3 else 100;
     out_dir = os.path.join(PROJECT_DIR, "eval", "candidates");
     os.makedirs(out_dir, exist_ok=True);
-    rng = random.Random(20261110);
+    log_path = os.path.join(out_dir, "_scan_log.json");
+    scan: dict[str, str] = {};
+    if os.path.isfile(log_path) {
+        with open(log_path, "r", encoding="utf-8") as fh {
+            scan = json.load(fh);
+        }
+    }
     ad = ElPeruanoAdapter();
-    others: list[dict[str, any]] = [];
     kept = 0;
+    neg = 0;
+    seen = 0;
     d = start;
     while d <= end {
         for edition in ["NL", "EX"] {
+            key = f"{d.isoformat()} {edition}";
+            if scan.get(key, "").startswith("ok") {
+                continue;
+            }
             try {
                 hits = ad.list_day(d.isoformat(), edition);
             } except Exception as e {
-                print(f"{d} {edition}: {e}");
-                hits = [];
+                scan[key] = "failed: " + str(e)[:200];
+                print(key + " FAILED: " + str(e)[:160]);
+                time.sleep(5);
+                continue;
             }
             for h in hits {
-                if interesting(h) {
-                    try {
-                        text = ad.detail_text(edition, str(h.get("op")));
-                    } except Exception {
-                        text = "";
-                    }
-                    write(out_dir, ad, h, text, "term match");
+                seen += 1;
+                op = str(h.get("op"));
+                why = "term match" if interesting(h) else ("random sample" if sampled(op, k) else "");
+                if not why {
+                    continue;
+                }
+                try {
+                    text = ad.detail_text(edition, op);
+                } except Exception {
+                    text = "";
+                }
+                write(out_dir, ad, h, text, why);
+                if why == "term match" {
                     kept += 1;
                 } else {
-                    others.append(h);
+                    neg += 1;
                 }
+                time.sleep(0.3);
             }
+            scan[key] = f"ok {len(hits)} norms";
+            with open(log_path, "w", encoding="utf-8") as fh {
+                json.dump(scan, fh, indent=1, sort_keys=True);
+            }
+            time.sleep(0.5);
         }
         d = d + timedelta(days=1);
     }
-    n_neg = max(1, int(per30 * ((end - start).days + 1) / 30));
-    for h in rng.sample(others, min(n_neg, len(others))) {
-        edition = str(h.get("_pub") or "NL");
-        try {
-            text = ad.detail_text(edition, str(h.get("op")));
-        } except Exception {
-            text = "";
-        }
-        write(out_dir, ad, h, text, "random sample");
-    }
-    print(f"kept {kept} term matches and {min(n_neg, len(others))} random negatives from {len(others) + kept} norms");
+    failed = sorted([k2 for (k2, v) in scan.items() if v.startswith("failed")]);
+    print(f"kept {kept} term matches and {neg} random negatives from {seen} norms; failed days: {failed}");
 }
