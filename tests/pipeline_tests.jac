@@ -107,3 +107,12 @@ test "backfill gives a new watch the existing signals" {
     got = backfill(hub, Recipient(user=u2), w2);
     assert len(got) == 1 and got[0].signal == "budget_omission";
 }
+
+test "a sweep delivers signals a watch missed, once" {
+    (hub, u, ads) = setup([pia(2025, 100.0), pia(2026, 0.0)]);
+    run_pipeline(hub, ads, [], as_of="2026-02-01");
+    r = run_pipeline(hub, ads, [Recipient(user=u)], as_of="2026-02-01", sweep=True);
+    assert len(r.alerts) == 1;
+    r2 = run_pipeline(hub, ads, [Recipient(user=u)], as_of="2026-02-01", sweep=True);
+    assert len(r2.alerts) == 0;
+}

@@ -38,7 +38,8 @@ import from core.backtest { get_cycle, cycle_paths, replay_into }
 
 glob log = logging.getLogger("clearhorizon.api"),
      _env_loaded: int = load_env(),
-     SCHEDULE: str = "every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)",
+     CRON: str = os.environ.get("CLEARHORIZON_CRON", "") or "0 */6 * * *",
+     SCHEDULE: str = ("every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)" if CRON == "0 */6 * * *" else f"on cron '{CRON}' (UTC)"),
      REPLAY_CYCLE: str = "fy2026";
 
 obj ServerInfo {
@@ -209,13 +210,13 @@ def all_recipients -> list[Recipient] {
 }
 
 """The 6-hourly pipeline over every source, for every user (runs as the system user)."""
-@schedule(trigger=ScheduleTrigger.STATIC, cron="0 */6 * * *")
+@schedule(trigger=ScheduleTrigger.STATIC, cron=CRON)
 walker PipelineTick {
     can run with Root entry {
         use_llm = llm_ready();
         hub = shared_hub();
         recips = all_recipients();
-        r = run_pipeline(hub, all_adapters(), recips, use_llm=use_llm);
+        r = run_pipeline(hub, all_adapters(), recips, use_llm=use_llm, sweep=True);
         log.info("scheduled pipeline: %s for %d users (llm %s). %s", r.summary(), len(recips), "on" if use_llm else "off", USAGE.line());
         for e in r.errors {
             log.error("scheduled pipeline error: %s", e);

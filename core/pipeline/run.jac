@@ -66,6 +66,7 @@ obj PipelineRun {
         recipients: list[Recipient] = [],
         use_llm: bool = True,
         replay: bool = False,
+        sweep: bool = False,
         raw: dict[str, list[RawDoc]] = {},
         new_docs: list[Document] = [],
         links: list[NewLink] = [],
@@ -414,7 +415,8 @@ walker DispatchAlerts {
     has run: PipelineRun;
 
     can send with Hub entry {
-        if not self.run.links {
+        swept: dict[str, list[NewLink]] = {};
+        if not self.run.links and not self.run.sweep {
             return;
         }
         for rec in self.run.recipients {
@@ -422,7 +424,15 @@ walker DispatchAlerts {
                 if not w.active {
                     continue;
                 }
-                for nl in self.run.links {
+                links = self.run.links;
+                if self.run.sweep {
+                    # Catch-up: every known signal for the topic; make_alert skips existing ones.
+                    if w.topic_key not in swept {
+                        swept[w.topic_key] = links_for_topic(here, w.topic_key);
+                    }
+                    links = swept[w.topic_key];
+                }
+                for nl in links {
                     if nl.topic.key != w.topic_key {
                         continue;
                     }
@@ -443,9 +453,10 @@ def run_pipeline(
     recipients: list[Recipient],
     as_of: str = "",
     use_llm: bool = True,
-    replay: bool = False
+    replay: bool = False,
+    sweep: bool = False
 ) -> PipelineRun {
-    prun = PipelineRun(as_of=as_of, adapters=adapters, recipients=recipients, use_llm=use_llm, replay=replay);
+    prun = PipelineRun(as_of=as_of, adapters=adapters, recipients=recipients, use_llm=use_llm, replay=replay, sweep=sweep);
     hub spawn FetchSources(run=prun);
     log.info("pipeline run: %s", prun.summary());
     return prun;
