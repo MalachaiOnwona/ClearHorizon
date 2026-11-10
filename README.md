@@ -16,6 +16,8 @@ The pipeline runs **every 6 hours** and whenever you press **Check sources now**
 
 ## Quick start: install to first alert (about 5 minutes)
 
+On a machine that already had `jac`, a fresh clone reached its first alert in about one minute.
+
 You need [Jac](https://jaclang.org) **0.38.3**, a native binary with no Python setup:
 
 ```bash
@@ -31,7 +33,7 @@ jac install                 # Python + npm dependencies into .jac/ (about 1 minu
 jac run web                 # first start compiles the app (about 1 minute)
 ```
 
-1. Open **http://localhost:8000** (the app). The API is on :8001.
+1. Open the **App** URL it prints, usually **http://localhost:8000**. The **API** URL is printed too, usually :8001. Both move to the next free port if those are taken.
 2. **Create an account** with any email and an 8+ character password.
 3. On **Watches**, press **Watch** next to *Beca Generación del Bicentenario (PRONABEC)*.
 4. On **Alerts**, choose one of these:
