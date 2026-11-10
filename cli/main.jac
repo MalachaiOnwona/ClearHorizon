@@ -8,6 +8,9 @@ import from core.adapters.registry { all_adapters }
 import from core.fixtures { record }
 import from core.backtest { run_backtest, format_result, result_dict }
 import from cli.commands.common { EXIT_OK, EXIT_FAILURE, EXIT_USAGE, bold, dim, green, red, warn }
+import from cli.commands.server { DEFAULT_SERVER, run_login, run_alerts }
+import from cli.commands.local { run_check, run_smoke }
+import from core.topics { TOPICS }
 
 glob PROG: str = "clearhorizon";
 
@@ -17,6 +20,11 @@ obj Invocation {
         as_of: str = "",
         out: str = "",
         cycle: str = "",
+        server: str = DEFAULT_SERVER,
+        email: str = "",
+        register: bool = False,
+        unread: bool = False,
+        topic: str = "",
         as_json: bool = False;
 }
 
@@ -26,6 +34,7 @@ def build_parser -> argparse.ArgumentParser {
         description="Alerts for Peruvian budget and policy changes. Commands run in-process on this machine."
     );
     parser.add_argument("--json", dest="as_json", action="store_true", help="machine-readable output");
+    parser.add_argument("--server", `default=DEFAULT_SERVER, help="server API for login/alerts (default $CLEARHORIZON_URL or http://localhost:8001)");
     commands = parser.add_subparsers(dest="command", metavar="<command>", required=True);
     bt = commands.add_parser("backtest", help="replay recorded official documents and check the scholarship case (BACKTEST_RULES.md)");
     bt.add_argument("--cycle", `default="", help="fy2026 or fy2025-control (default: both)");
@@ -34,6 +43,15 @@ def build_parser -> argparse.ArgumentParser {
     rec.add_argument("--as-of", dest="as_of", `default="", help="simulated date YYYY-MM-DD (default: today)");
     rec.add_argument("--out", `default="", help="output directory (default: fixtures/<source>)");
     commands.add_parser("sources", help="list the sources and their adapters");
+    commands.add_parser("topics", help="list the topics you can watch");
+    ck = commands.add_parser("check", help="fetch every live source once, in this process, and print the topic signals found");
+    ck.add_argument("--topic", `default="", help="only show signals for this topic key");
+    lg = commands.add_parser("login", help="sign in to a running server (saves a token for `alerts`)");
+    lg.add_argument("--email", `default="", help="account email (prompted when omitted)");
+    lg.add_argument("--register", action="store_true", help="create the account first");
+    al = commands.add_parser("alerts", help="your alerts from the running server, each with its official source URL");
+    al.add_argument("--unread", action="store_true", help="only unread alerts");
+    commands.add_parser("smoke-llm", help="ONE real model call on a recorded bill (cached afterwards); prints API usage");
     return parser;
 }
 
@@ -45,6 +63,11 @@ def parse_args(argv: list[str]) -> Invocation {
         as_of=str(getattr(ns, "as_of", "") or ""),
         out=str(getattr(ns, "out", "") or ""),
         cycle=str(getattr(ns, "cycle", "") or ""),
+        server=str(getattr(ns, "server", DEFAULT_SERVER) or DEFAULT_SERVER),
+        email=str(getattr(ns, "email", "") or ""),
+        register=bool(getattr(ns, "register", False)),
+        unread=bool(getattr(ns, "unread", False)),
+        topic=str(getattr(ns, "topic", "") or ""),
         as_json=bool(getattr(ns, "as_json", False))
     );
 }
@@ -111,6 +134,25 @@ def dispatch(inv: Invocation) -> int {
     }
     if inv.command == "sources" {
         return run_sources(inv);
+    }
+    if inv.command == "topics" {
+        for t in TOPICS {
+            print(bold(t.key) + "  " + t.name);
+            print(dim("    " + t.description));
+        }
+        return EXIT_OK;
+    }
+    if inv.command == "check" {
+        return run_check(inv.topic, inv.as_json);
+    }
+    if inv.command == "login" {
+        return run_login(inv.server, inv.email, inv.register);
+    }
+    if inv.command == "alerts" {
+        return run_alerts(inv.server, inv.as_json, inv.unread);
+    }
+    if inv.command == "smoke-llm" {
+        return run_smoke(inv.as_json);
     }
     warn(f"{PROG}: unknown command {inv.command}");
     return EXIT_USAGE;

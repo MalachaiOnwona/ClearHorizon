@@ -324,7 +324,8 @@ def classify_textdoc(prun: PipelineRun, doc: Document, topics: list[Topic]) {
     for key in v.topics {
         t = by_key.get(key);
         if t is not None {
-            link(prun, doc, t, label, SEVERITY_FOR.get(label, "low"), v.rationale or doc.title, f"{method}: {v.rationale}"[:400], method, v.confidence);
+            summary = (v.rationale if method == "llm" and v.rationale else doc.title)[:400];
+            link(prun, doc, t, label, SEVERITY_FOR.get(label, "low"), summary, f"{method}: {v.rationale}"[:400], method, v.confidence);
         }
     }
 }
