@@ -1,0 +1,311 @@
+import from "react" { useEffect }
+import from core.api {
+    Snapshot,
+    GraphNode,
+    GraphEdge,
+    AlertView,
+    snapshot,
+    start_scan,
+    reset_demo
+}
+import from core.site.live { on_live }
+import from core.site.WalkerGraph { WalkerGraph }
+import from core.site.AlertCard { AlertCard }
+
+glob PHASE_ICON: dict[str, str] = {
+         "enter": "→",
+         "read": "▤",
+         "skip": "◌",
+         "analyze": "✦",
+         "create": "＋",
+         "clear": "✓",
+         "deliver": "✉"
+     };
+
+def hours_until(ts: float) -> str {
+    left = int(max(0.0, ts - Date.now() / 1000));
+    h = int(left / 3600);
+    m = int((left - h * 3600) / 60);
+    return str(h) + "h " + str(m) + "m";
+}
+
+def utc_hm(ts: float) -> str {
+    d = new(Date, ts * 1000);
+    return d.toISOString()[11:16] + " UTC";
+}
+
+def ago(ts: float) -> str {
+    if ts <= 0 {
+        return "";
+    }
+    s = int(Date.now() / 1000 - ts);
+    if s < 60 {
+        return "just now";
+    }
+    if s < 3600 {
+        return str(int(s / 60)) + " min ago";
+    }
+    if s < 86400 {
+        return str(int(s / 3600)) + " h ago";
+    }
+    return str(int(s / 86400)) + " d ago";
+}
+
+def:pub Monitor -> JsxElement {
+    has snap: Snapshot | None = None,
+        nodes: list[GraphNode] = [],
+        edges: list[GraphEdge] = [],
+        current: str = "",
+        visited: list[str] = [],
+        skipped: list[str] = [],
+        hot: list[str] = [],
+        feed: list[any] = [],
+        running: bool = False,
+        watching: str = "",
+        as_of: str = "2024-09-05",
+        pace: float = 0.7,
+        use_llm: bool = True,
+        error: str = "";
+
+    async def reload {
+        try {
+            fresh = await snapshot(int(Date.now()));
+            snap = fresh;
+            nodes = fresh.nodes;
+            edges = fresh.edges;
+            if fresh.running and not running {
+                running = True;
+                watching = fresh.running;
+            }
+        } except Exception as e {
+            error = "Cannot reach the ClearHorizon server.";
+        }
+    }
+
+    def on_event(evt: any) {
+        kind = evt.kind;
+        if kind == "scan_started" {
+            running = True;
+            watching = evt.data.trigger;
+            current = "root";
+            visited = [];
+            skipped = [];
+            hot = [];
+            feed = [{"id": "s" + str(evt.seq), "icon": "◎", "phase": "start", "message": "Scan started (" + evt.data.trigger + ") as of " + evt.data.as_of + (" · model on" if evt.data.llm else " · rules only"), "type": "root"}];
+        } elif kind == "step" {
+            d = evt.data;
+            n = d.node;
+            if not [x for x in nodes if x.id == n.id] {
+                nodes = nodes + [GraphNode(id=n.id, ntype=n.type, label=n.label, sub=n.sub or "", status=n.status or "", kind=n.kind or "", done=False)];
+            }
+            if d.parent and not [e for e in edges if e.src == d.parent and e.dst == n.id] and d.edge != "Notifies" {
+                edges = edges + [GraphEdge(src=d.parent, dst=n.id, kind=d.edge)];
+            }
+            current = n.id;
+            if d.phase == "skip" {
+                skipped = skipped + [n.id];
+            } elif n.id not in visited {
+                visited = visited + [n.id];
+            }
+            if d.parent {
+                hot = hot + [d.parent + ">" + n.id];
+            }
+            feed = [{"id": "e" + str(evt.seq), "icon": PHASE_ICON[d.phase] if d.phase in PHASE_ICON else "·", "phase": d.phase, "message": d.message, "type": n.type}] + feed[:120];
+        } elif kind == "scan_done" {
+            running = False;
+            watching = "";
+            feed = [{"id": "d" + str(evt.seq), "icon": "■", "phase": "done", "message": "Scan finished: " + str(evt.data.steps) + " steps, " + str(len(evt.data.alerts)) + " alert(s)", "type": "root"}] + feed;
+            reload();
+        } elif kind == "scan_failed" {
+            running = False;
+            error = "Scan failed: " + evt.data.error;
+        } elif kind == "reset" or kind == "step_done" {
+            reload();
+        }
+    }
+
+    useEffect(
+        lambda {
+            off = on_live(on_event);
+            return lambda { off(); };
+        },
+        []
+    );
+
+    async can with entry {
+        await reload();
+    }
+
+    async def run_scan {
+        if running {
+            return;
+        }
+        error = "";
+        running = True;
+        res = await start_scan(as_of, pace, use_llm);
+        if res.status == "busy" {
+            error = "A scan is already running; watching it instead.";
+        } elif res.status == "failed" {
+            error = "The scan failed; see the server log.";
+            running = False;
+        }
+    }
+
+    async def reset {
+        if running {
+            return;
+        }
+        await reset_demo();
+        current = "";
+        visited = [];
+        skipped = [];
+        hot = [];
+        feed = [];
+        await reload();
+    }
+
+    latest: AlertView | None = snap.alerts[0] if snap and snap.alerts else None;
+    last_sched = [r for r in snap.runs if r.trigger == "schedule"] if snap else [];
+
+    <div className="monitor">
+        <section className="hero">
+            <div>
+                <p className="eyebrow">The Anthony case · historical replay</p>
+                <h1>Would Anthony have known in time?</h1>
+                <p className="lede">
+                    {snap.person.plan if snap else "Loading the watch..."}
+                </p>
+            </div>
+            <div className="hero-side">
+                <div className={"status-chip st-" + (snap.topics[0].status if snap and snap.topics else "unscanned")}>
+                    {(snap.topics[0].status if snap and snap.topics else "unscanned").upper()}
+                </div>
+                <div className="hero-topic">{snap.topics[0].title if snap and snap.topics else ""}</div>
+                <div className="hero-sub">{snap.topics[0].agency if snap and snap.topics else ""}</div>
+            </div>
+        </section>
+
+        <section className="controls panel">
+            <div className="control-group">
+                <span className="control-label">Replay as of</span>
+                <div className="chips">
+                    {if snap {
+                        for p in snap.replay {
+                            <button
+                                key={"rp-" + p.label}
+                                className={"chip" + (" is-on" if p.as_of == as_of else "")}
+                                title={p.note}
+                                onClick={lambda { as_of = p.as_of; }}
+                                disabled={running}
+                            >
+                                {p.label}
+                            </button>
+                        }
+                    }}
+                </div>
+                <span className="control-note">
+                    {[p.note for p in snap.replay if p.as_of == as_of][0] if snap and [p for p in snap.replay if p.as_of == as_of] else ""}
+                </span>
+            </div>
+            <div className="control-row">
+                <label className="control-label" htmlFor="pace">Walker pace</label>
+                <input
+                    id="pace"
+                    type="range"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                    value={pace}
+                    onChange={lambda (e: ChangeEvent) { pace = float(e.target.value); }}
+                />
+                <span className="mono">{str(pace)}s / node</span>
+                <label className="toggle">
+                    <input
+                        type="checkbox"
+                        checked={use_llm}
+                        onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}
+                    />
+                    <span>by llm {"(" + snap.model + ")" if snap and snap.llm else "(no key: rules)"}</span>
+                </label>
+                <span className="spacer"></span>
+                <button className="btn ghost" onClick={reset} disabled={running}>Reset replay</button>
+                <button className="btn primary" onClick={run_scan} disabled={running}>
+                    {("Walking… (" + watching + ")") if running else "Run the walker"}
+                </button>
+            </div>
+            {if error {
+                <div className="error-line">{error}</div>
+            }}
+        </section>
+
+        <section className="panel graph-panel">
+            <div className="panel-head">
+                <h2>Live walk</h2>
+                <span className="legend">
+                    <span className="lg lg-current"></span>current
+                    <span className="lg lg-visited"></span>visited
+                    <span className="lg lg-skipped"></span>not yet published
+                </span>
+            </div>
+            <WalkerGraph
+                nodes={nodes}
+                edges={edges}
+                current={current}
+                visited={visited}
+                skipped={skipped}
+                hot={hot}
+                running={running}
+            />
+        </section>
+
+        <div className="split">
+            <section className="panel feed-panel">
+                <div className="panel-head">
+                    <h2>Walker steps</h2>
+                    <span className="muted">{str(len(feed))} events</span>
+                </div>
+                {if not feed {
+                    <p className="empty">Pick a replay date and run the walker. Each node it enters shows up here as it happens.</p>
+                }}
+                <ol className="feed">
+                    {for f in feed {
+                        <li key={f["id"]} className={"feed-item ph-" + f["phase"] + " ty-" + f["type"]}>
+                            <span className="feed-icon">{f["icon"]}</span>
+                            <span className="feed-msg">{f["message"]}</span>
+                        </li>
+                    }}
+                </ol>
+            </section>
+
+            <aside className="side">
+                <section className="panel sched">
+                    <div className="panel-head">
+                        <h2>Autonomous monitor</h2>
+                        <span className="pulse-dot"></span>
+                    </div>
+                    <p>
+                        <code>@schedule(interval=21600)</code> walks every watched topic on its own every six hours, with nobody at the keyboard.
+                    </p>
+                    {if snap {
+                        <dl className="kv">
+                            <dt>Next run</dt>
+                            <dd>in {hours_until(snap.next_run)} ({utc_hm(snap.next_run)})</dd>
+                            <dt>Last autonomous run</dt>
+                            <dd>{(ago(last_sched[0].started) + " · " + str(last_sched[0].alerts) + " alert(s)") if last_sched else "not yet since this server started"}</dd>
+                            <dt>Scans so far</dt>
+                            <dd>{str(len(snap.runs))}</dd>
+                        </dl>
+                    }}
+                </section>
+                {if latest {
+                    <AlertCard alert={latest} compact={True} on_change={reload}/>
+                } else {
+                    <section className="panel empty-alert">
+                        <h2>No alert yet</h2>
+                        <p className="muted">Replay "Jun 2024" to see a quiet scan, then "Sep 2024": the week after the 2025 budget bill was published.</p>
+                    </section>
+                }}
+            </aside>
+        </div>
+    </div>
+}

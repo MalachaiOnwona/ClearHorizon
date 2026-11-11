@@ -1,0 +1,76 @@
+[project]
+name = "clearhorizon"
+version = "0.1.0"
+description = "ClearHorizon: an early-warning civic monitor that alerts people when political decisions or budget cuts threaten their personal plans."
+default-app = "web"
+jac-version = "==0.39.1"
+
+# Three apps over one shared core/ (the diffwalker layout):
+#   web    - the server (every endpoint, the @schedule monitor) plus the browser UI
+#   mobile - a mobUI (React Native) client of the same server
+#   cli    - runs the same walker in-process from a terminal
+[apps.web]
+kind = "web-app"
+entry-point = "web.main"
+
+[apps.mobile]
+kind = "mobile"
+entry-point = "mobile.main"
+
+[apps.cli]
+kind = "cli"
+entry-point = "cli.main"
+
+[apps.cli.check.lint]
+ignore = ["no-print"]
+
+# Budget analysis and next-step planning are typed `by llm` calls.
+[byllm.model]
+default_model = "anthropic/claude-sonnet-5-5"
+
+[byllm.call_params]
+timeout = 90.0
+max_output_retries = 2
+
+# One process: the live event bus that streams walker steps is in-process,
+# with enough threads for a running scan plus every open tab's live stream.
+[serve]
+host = "127.0.0.1"
+
+[serve.workers]
+count = 1
+threads = 24
+
+# Static @schedule tasks run on the built-in scheduler.
+[scale.scheduler]
+enabled = true
+
+[dependencies]
+
+[dependencies.npm]
+react = "^19.2.0"
+react-dom = "^19.2.0"
+react-router-dom = "^6.22.0"
+react-error-boundary = "^5.0.0"
+react-native-web = "^0.21.2"
+
+[dependencies.npm.dev]
+vite = "^6.4.1"
+"@vitejs/plugin-react" = "^4.7.0"
+typescript = "^5.3.3"
+"@types/react" = "^19.2.0"
+"@types/react-dom" = "^19.2.0"
+
+[dependencies.pypi]
+litellm = "~=1.106"
+
+[dev-dependencies]
+[dev-dependencies.pypi]
+watchdog = ">=3.0.0"
+
+[client]
+
+[client.app_meta_data]
+title = "ClearHorizon - civic early warning"
+description = "Watches decrees, legislative motions and public budgets, and alerts you when a decision threatens your plans."
+theme_color = "#0f766e"

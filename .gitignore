@@ -1,3 +1,11 @@
+# Jac:
+.jac/
+node_modules/
+.vscode/
+.idea/
+.env
+dist/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
