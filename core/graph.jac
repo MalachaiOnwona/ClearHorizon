@@ -82,12 +82,15 @@ node SourceDocument(CommonsNode) {
         amount_pen: float = -1.0,
         excerpt: str = "",
         url: str = "",
-        provenance: str = "replay";
+        provenance: str = "replay",
+        channel: str = "",
+        fetched: float = 0.0;
 }
 
 sem SourceDocument = "One official publication: a decree, a legislative motion, or a budget law/bill line.";
 sem SourceDocument.amount_pen = "Funding the document allocates to the watched program for new awards, in soles; 0 means the line is absent; -1 means the document carries no amount.";
 sem SourceDocument.provenance = "replay: part of the historical replay set (illustrative figures); live: fetched by a source adapter.";
+sem SourceDocument.channel = "Where a live document was fetched from: El Peruano, gob.pe or Congreso.";
 
 node Alert(CommonsNode) {
     has id: str = "",
@@ -110,10 +113,12 @@ node Alert(CommonsNode) {
         analyzed_by: str = "rules",
         created: float = 0.0,
         updated: float = 0.0,
-        status: str = "new";
+        status: str = "new",
+        mode: str = "replay";
 }
 
 sem Alert = "An early warning that a public decision threatens the user's plan.";
+sem Alert.mode = "replay: raised from the historical replay set; live: raised from documents fetched from the official channels.";
 
 node ActionableNextStep(CommonsNode) {
     has id: str = "",
@@ -139,7 +144,9 @@ node ScanRun(CommonsNode) {
         alerts: int = 0,
         analyzed_by: str = "",
         status: str = "running",
-        error: str = "";
+        error: str = "",
+        mode: str = "replay",
+        fetched: int = 0;
 }
 
 edge HasUser(CommonsEdge): Root --> User {}

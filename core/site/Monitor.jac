@@ -65,11 +65,12 @@ def:pub Monitor -> JsxElement {
         as_of: str = "2024-09-05",
         pace: float = 0.7,
         use_llm: bool = True,
+        mode: str = "replay",
         error: str = "";
 
-    async def reload {
+    async def reload(want: str = "") {
         try {
-            fresh = await snapshot(int(Date.now()));
+            fresh = await snapshot(int(Date.now()), want or mode);
             snap = fresh;
             nodes = fresh.nodes;
             edges = fresh.edges;
@@ -91,7 +92,7 @@ def:pub Monitor -> JsxElement {
             visited = [];
             skipped = [];
             hot = [];
-            feed = [{"id": "s" + str(evt.seq), "icon": "◎", "phase": "start", "message": "Scan started (" + evt.data.trigger + ") as of " + evt.data.as_of + (" · model on" if evt.data.llm else " · rules only"), "type": "root"}];
+            feed = [{"id": "s" + str(evt.seq), "icon": "◎", "phase": "start", "message": "Scan started (" + evt.data.trigger + ", " + (evt.data.mode or "replay") + ") as of " + evt.data.as_of + (" · model on" if evt.data.llm else " · rules only"), "type": "root"}];
         } elif kind == "step" {
             d = evt.data;
             n = d.node;
@@ -114,7 +115,7 @@ def:pub Monitor -> JsxElement {
         } elif kind == "scan_done" {
             running = False;
             watching = "";
-            feed = [{"id": "d" + str(evt.seq), "icon": "■", "phase": "done", "message": "Scan finished: " + str(evt.data.steps) + " steps, " + str(len(evt.data.alerts)) + " alert(s)", "type": "root"}] + feed;
+            feed = [{"id": "d" + str(evt.seq), "icon": "■", "phase": "done", "message": "Scan finished: " + str(evt.data.steps) + " steps, " + str(len(evt.data.alerts)) + " alert(s)" + ((" · " + str(evt.data.fetched) + " new live document(s)" + ((" · " + str(len(evt.data.errors)) + " channel(s) unavailable") if evt.data.errors else "")) if evt.data.mode == "live" else ""), "type": "root"}] + feed;
             reload();
         } elif kind == "scan_failed" {
             running = False;
@@ -142,13 +143,26 @@ def:pub Monitor -> JsxElement {
         }
         error = "";
         running = True;
-        res = await start_scan(as_of, pace, use_llm);
+        res = await start_scan(as_of if mode == "replay" else "", pace, use_llm, mode);
         if res.status == "busy" {
             error = "A scan is already running; watching it instead.";
         } elif res.status == "failed" {
             error = "The scan failed; see the server log.";
             running = False;
         }
+    }
+
+    async def pick_mode(m: str) {
+        if running or m == mode {
+            return;
+        }
+        mode = m;
+        current = "";
+        visited = [];
+        skipped = [];
+        hot = [];
+        feed = [];
+        await reload(m);
     }
 
     async def reset {
@@ -170,7 +184,7 @@ def:pub Monitor -> JsxElement {
     <div className="monitor">
         <section className="hero">
             <div>
-                <p className="eyebrow">The Anthony case · historical replay</p>
+                <p className="eyebrow">{"The Anthony case · historical replay" if mode == "replay" else "Live · El Peruano, gob.pe, Congreso"}</p>
                 <h1>Would Anthony have known in time?</h1>
                 <p className="lede">
                     {snap.person.plan if snap else "Loading the watch..."}
@@ -186,6 +200,34 @@ def:pub Monitor -> JsxElement {
         </section>
 
         <section className="controls panel">
+            <div className="control-group">
+                <span className="control-label">Mode</span>
+                <div className="chips">
+                    <button
+                        className={"chip" + (" is-on" if mode == "replay" else "")}
+                        title="The 2024-2025 historical reconstruction (illustrative figures)"
+                        onClick={lambda { pick_mode("replay"); }}
+                        disabled={running}
+                    >
+                        Replay 2024-25
+                    </button>
+                    <button
+                        className={"chip" + (" is-on" if mode == "live" else "")}
+                        title="Fetch current publications from the official channels"
+                        onClick={lambda { pick_mode("live"); }}
+                        disabled={running}
+                    >
+                        Live sources
+                    </button>
+                </div>
+                <span className="control-note">
+                    {(
+                        "Fetches El Peruano, gob.pe (PRONABEC, MEF) and Congreso as of today · "
+                        + (str(snap.live_documents) if snap else "0") + " live document(s) on the graph"
+                    ) if mode == "live" else "Replays the published record as it stood on the chosen date."}
+                </span>
+            </div>
+            {if mode == "replay" {
             <div className="control-group">
                 <span className="control-label">Replay as of</span>
                 <div className="chips">
@@ -207,6 +249,7 @@ def:pub Monitor -> JsxElement {
                     {[p.note for p in snap.replay if p.as_of == as_of][0] if snap and [p for p in snap.replay if p.as_of == as_of] else ""}
                 </span>
             </div>
+            }}
             <div className="control-row">
                 <label className="control-label" htmlFor="pace">Walker pace</label>
                 <input
@@ -294,6 +337,8 @@ def:pub Monitor -> JsxElement {
                             <dd>{(ago(last_sched[0].started) + " · " + str(last_sched[0].alerts) + " alert(s)") if last_sched else "not yet since this server started"}</dd>
                             <dt>Scans so far</dt>
                             <dd>{str(len(snap.runs))}</dd>
+                            <dt>Scheduled mode</dt>
+                            <dd>{snap.monitor_mode}</dd>
                         </dl>
                     }}
                 </section>
@@ -302,7 +347,7 @@ def:pub Monitor -> JsxElement {
                 } else {
                     <section className="panel empty-alert">
                         <h2>No alert yet</h2>
-                        <p className="muted">Replay "Jun 2024" to see a quiet scan, then "Sep 2024": the week after the 2025 budget bill was published.</p>
+                        <p className="muted">{"Replay \"Jun 2024\" to see a quiet scan, then \"Sep 2024\": the week after the 2025 budget bill was published." if mode == "replay" else "A live scan raises an alert only when a current publication threatens the plan. Run one to fetch today's documents."}</p>
                     </section>
                 }}
             </aside>

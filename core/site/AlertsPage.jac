@@ -12,10 +12,16 @@ def when(ts: float) -> str {
 }
 
 def:pub AlertsPage -> JsxElement {
-    has snap: Snapshot | None = None;
+    has snap: Snapshot | None = None,
+        mode: str = "replay";
 
-    async def reload {
-        snap = await snapshot(int(Date.now()));
+    async def reload(want: str = "") {
+        snap = await snapshot(int(Date.now()), want or mode);
+    }
+
+    async def pick_mode(m: str) {
+        mode = m;
+        await reload(m);
     }
 
     useEffect(
@@ -40,6 +46,10 @@ def:pub AlertsPage -> JsxElement {
         <div className="page-head">
             <h1>Alerts</h1>
             <p className="muted">Every warning the monitor raised, newest first, with the evidence and the official channel behind it.</p>
+            <div className="chips">
+                <button className={"chip" + (" is-on" if mode == "replay" else "")} onClick={lambda { pick_mode("replay"); }}>Replay alerts</button>
+                <button className={"chip" + (" is-on" if mode == "live" else "")} onClick={lambda { pick_mode("live"); }}>Live alerts</button>
+            </div>
         </div>
         <div className="alerts-grid">
             <div className="alerts-col">
@@ -56,7 +66,7 @@ def:pub AlertsPage -> JsxElement {
                 <h2>Scan history</h2>
                 <table className="runs-table">
                     <thead>
-                        <tr><th>When</th><th>Trigger</th><th>As of</th><th>Steps</th><th>Alerts</th><th>Analysis</th></tr>
+                        <tr><th>When</th><th>Trigger</th><th>Mode</th><th>As of</th><th>Steps</th><th>Alerts</th><th>Analysis</th></tr>
                     </thead>
                     <tbody>
                         {if snap {
@@ -64,6 +74,7 @@ def:pub AlertsPage -> JsxElement {
                                 <tr key={r.id}>
                                     <td>{when(r.started)}</td>
                                     <td><span className={"trig tr-" + r.trigger}>{r.trigger}</span></td>
+                                    <td title={r.error}>{r.mode + (" (+" + str(r.fetched) + ")" if r.mode == "live" else "")}</td>
                                     <td className="mono">{r.as_of}</td>
                                     <td>{str(r.steps)}</td>
                                     <td>{str(r.alerts)}</td>

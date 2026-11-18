@@ -29,6 +29,9 @@ import from core.monitor {
     reset_replay,
     run_scan,
     scan_running,
+    scan_mode,
+    monitor_mode,
+    documents_for,
     next_tick,
     node_view
 }
@@ -85,6 +88,7 @@ obj AlertView {
         confidence: float = 0.0,
         analyzed_by: str = "",
         updated: float = 0.0,
+        mode: str = "replay",
         steps: list[StepView] = [];
 }
 
@@ -98,7 +102,10 @@ obj RunView {
         documents: int = 0,
         alerts: int = 0,
         analyzed_by: str = "",
-        status: str = "";
+        status: str = "",
+        mode: str = "replay",
+        fetched: int = 0,
+        error: str = "";
 }
 
 obj ReplayPoint {
@@ -137,6 +144,9 @@ obj Snapshot {
         running: str = "",
         schedule_seconds: int = 0,
         next_run: float = 0.0,
+        mode: str = "replay",
+        monitor_mode: str = "live",
+        live_documents: int = 0,
         seq: int = 0;
 }
 
@@ -183,6 +193,7 @@ def _alert(a: Alert) -> AlertView {
         confidence=a.confidence,
         analyzed_by=a.analyzed_by,
         updated=a.updated,
+        mode=a.mode,
         steps=[
             StepView(id=s.id, kind=s.kind, title=s.title, detail=s.detail, when=s.when, done=s.done)
             for s in alert_steps(a)
@@ -190,9 +201,14 @@ def _alert(a: Alert) -> AlertView {
     );
 }
 
-def build_snapshot -> Snapshot {
+"""The screens' view of the commons in one mode: replay shows the historical documents
+and replay alerts; live shows the newest fetched documents and live alerts."""
+def build_snapshot(mode: str = "replay") -> Snapshot {
     ensure_seed();
+    mode = scan_mode(mode);
     out = Snapshot(
+        mode=mode,
+        monitor_mode=monitor_mode(),
         llm=llm_ready(),
         model=model_name(),
         running=scan_running(),
@@ -223,13 +239,14 @@ def build_snapshot -> Snapshot {
             for s in topic_sources(t) {
                 out.nodes.append(_node(node_view(s)));
                 out.edges.append(GraphEdge(src=t.id, dst=s.id, kind="MonitoredBy"));
-                for d in source_documents(s) {
+                out.live_documents += len([d for d in source_documents(s) if d.provenance == "live"]);
+                for d in documents_for(s, mode, "") {
                     out.nodes.append(_node(node_view(d)));
                     out.edges.append(GraphEdge(src=s.id, dst=d.id, kind="Published"));
                 }
             }
             # the graph view shows the newest alert per topic and its steps
-            alerts = topic_alerts(t);
+            alerts = [a for a in topic_alerts(t) if a.mode == mode];
             if alerts {
                 a = alerts[0];
                 out.nodes.append(_node(node_view(a)));
@@ -242,7 +259,7 @@ def build_snapshot -> Snapshot {
             }
         }
     }
-    out.alerts = [_alert(a) for a in all_alerts()];
+    out.alerts = [_alert(a) for a in all_alerts() if a.mode == mode];
     out.runs = [
         RunView(
             id=r.id,
@@ -254,7 +271,10 @@ def build_snapshot -> Snapshot {
             documents=r.documents,
             alerts=r.alerts,
             analyzed_by=r.analyzed_by,
-            status=r.status
+            status=r.status,
+            mode=r.mode,
+            fetched=r.fetched,
+            error=r.error
         )
         for r in scan_runs(15)
     ];
@@ -262,19 +282,21 @@ def build_snapshot -> Snapshot {
 }
 
 """Everything a screen draws: the person, the graph, alerts with next steps, scan history,
-and the autonomous schedule. `nonce` makes each refresh a distinct call past the client's read cache."""
-def:pub snapshot(nonce: int) -> Snapshot {
-    return build_snapshot();
+and the autonomous schedule, for `mode` (replay | live). `nonce` makes each refresh a
+distinct call past the client's read cache."""
+def:pub snapshot(nonce: int, mode: str = "replay") -> Snapshot {
+    return build_snapshot(mode);
 }
 
 """Run one scan now and return when it finishes; every open screen follows it live.
 `as_of` replays history (only documents published by that date are read); `pace` is the
-pause in seconds at each node so people can follow the walker."""
-def:pub start_scan(as_of: str, pace: float, use_llm: bool) -> ScanResult {
+pause in seconds at each node so people can follow the walker. `mode` = "replay" reads the
+historical set; "live" first fetches current publications from the official channels."""
+def:pub start_scan(as_of: str, pace: float, use_llm: bool, mode: str = "replay") -> ScanResult {
     if scan_running() {
         return ScanResult(status="busy");
     }
-    rid = run_scan("manual", as_of, pace, use_llm);
+    rid = run_scan("manual", as_of, pace, use_llm, mode);
     return ScanResult(run_id=rid, status="done" if rid else "failed");
 }
 

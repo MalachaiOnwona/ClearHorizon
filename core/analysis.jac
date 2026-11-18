@@ -19,6 +19,8 @@ glob log: any = logging.getLogger("clearhorizon.analysis");
 
 obj DocBrief {
     has ref: str = "",
+        title: str = "",
+        provenance: str = "replay",
         kind: str = "",
         published: str = "",
         fiscal_year: int = 0,
@@ -29,6 +31,7 @@ obj DocBrief {
 
 sem DocBrief = "An official publication the monitor read for this topic.";
 sem DocBrief.amount_pen = "Soles allocated to the program's new awards; 0 = line absent; -1 = document has no figure.";
+sem DocBrief.provenance = "replay: historical reconstruction with illustrative figures; live: the real publication, fetched today from the official channel (its figures are not extracted, so amount_pen is -1).";
 
 obj BudgetDelta {
     has baseline_year: int = 0,
@@ -166,7 +169,7 @@ def assess_budget_impact(
     documents: list[DocBrief]
 ) -> BudgetAssessment by llm(temperature=0.1);
 
-sem assess_budget_impact = "You are a civic early-warning analyst. Decide whether the published official documents threaten this person's plan, and write the alert they should receive. Rely only on the documents and the computed delta; do not invent figures, laws or dates. Budget figures marked illustrative are part of a historical replay.";
+sem assess_budget_impact = "You are a civic early-warning analyst. Decide whether the published official documents threaten this person's plan, and write the alert they should receive. Rely only on the documents and the computed delta; do not invent figures, laws or dates. Budget figures marked illustrative are part of a historical replay. Live documents are real publications summarised from the official channel: judge them by their title and excerpt, and do not raise an alert unless one of them actually affects this person's plan.";
 sem assess_budget_impact.plan = "The person's plan, in their words.";
 sem assess_budget_impact.as_of = "The date the analysis is made; only documents published by then are given.";
 sem assess_budget_impact.delta = "Deterministic budget comparison; treat its numbers as correct.";

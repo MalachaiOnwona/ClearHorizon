@@ -1,3 +1,4 @@
+import os;
 import time;
 import datetime;
 import threading;
@@ -26,7 +27,9 @@ import from core.graph {
     all_topics,
     topic_alerts,
     alert_steps,
-    alert_topic
+    alert_topic,
+    topic_sources,
+    source_documents
 }
 import from core.analysis {
     DocBrief,
@@ -41,6 +44,7 @@ import from core.analysis {
 }
 import from core.live { emit }
 import from core.replay { USER_SEED, TOPIC_SEED, SOURCE_SEED, DOCUMENT_SEED }
+import from core.adapters { fetch_live }
 
 """The monitoring agent: seeding, the HorizonScan walker, and the @schedule that runs it.
 
@@ -56,7 +60,23 @@ so a person can follow it, and every open screen animates the walker as it moves
 glob log: any = logging.getLogger("clearhorizon.monitor"),
      _scan_lock: any = threading.Lock(),
      _running: list[str] = [""],
-     SCHEDULE_SECONDS: int = 21600;
+     SCHEDULE_SECONDS: int = 21600,
+     MODES: list[str] = ["replay", "live"],
+     LIVE_READ_LIMIT: int = 8;
+
+"""`replay` reads the historical reconstruction in core/replay.jac (documents with
+provenance "replay"); `live` fetches current publications from the official channels
+(core/adapters.py) and reads only those (provenance "live"). The two sets share the
+graph but a scan never mixes them, and alerts carry the mode they were raised in."""
+def scan_mode(mode: str) -> str {
+    return mode if mode in MODES else "replay";
+}
+
+"""What the six-hourly monitor runs: CLEARHORIZON_MONITOR_MODE = live (default) | replay | off."""
+def monitor_mode -> str {
+    m = os.environ.get("CLEARHORIZON_MONITOR_MODE", "live").strip().lower();
+    return m if m in MODES or m == "off" else "live";
+}
 
 def today_iso -> str {
     return datetime.date.today().isoformat();
@@ -179,22 +199,123 @@ def scan_running -> str {
     return _running[0];
 }
 
-"""Hook for live source adapters (El Peruano, MEF, Congreso scrapers). V1 replays the
-historical set, so there is nothing new to fetch; a real adapter returns fresh
-SourceDocuments for `src` and the walker attaches them before reading."""
-def fetch_new_documents(src: GovernmentSource, as_of: str) -> list[SourceDocument] {
-    return [];
+"""Drop every document a live adapter fetched, so the next live scan pulls them fresh."""
+def purge_live_documents -> int {
+    removed = 0;
+    for t in all_topics() {
+        for s in topic_sources(t) {
+            for d in [s->:Published:->][?:SourceDocument, provenance == "live"] {
+                del d;
+                removed += 1;
+            }
+        }
+    }
+    return removed;
+}
+
+obj FetchReport {
+    has docs: list[SourceDocument] = [],
+        found: int = 0,
+        errors: list[str] = [],
+        queried: list[str] = [];
+}
+
+sem FetchReport.docs = "Live documents not yet on the graph, ready to attach under the source.";
+sem FetchReport.found = "Matching documents the channels returned, new or already known.";
+
+"""Ids and URLs of every live document already published under any source of the
+topics `src` serves: the same norm reached through two channels or two scans is one node."""
+def known_live_documents(src: GovernmentSource) -> set[str] {
+    seen: set[str] = set();
+    topics = [src<-:MonitoredBy:<-][?:Topic];
+    sources: list[GovernmentSource] = [src];
+    for t in topics {
+        for s in topic_sources(t) {
+            if s not in sources {
+                sources.append(s);
+            }
+        }
+    }
+    for s in sources {
+        for d in [s->:Published:->][?:SourceDocument, provenance == "live"] {
+            seen.add(d.id);
+            if d.url {
+                seen.add(d.url);
+            }
+        }
+    }
+    return seen;
+}
+
+"""Live source adapter hook. Pulls current publications for `src` from the official
+channels (El Peruano, gob.pe for PRONABEC/MEF, Congreso: see core/adapters.py) that match
+the topic's watch keywords, and returns the ones not already on the graph as
+SourceDocuments (provenance "live"); the walker attaches them before reading.
+Never raises: unreachable channels come back in `errors`."""
+def fetch_new_documents(src: GovernmentSource, as_of: str, keywords: list[str]) -> FetchReport {
+    out = FetchReport();
+    try {
+        res = fetch_live(src.kind, keywords, as_of);
+    } except Exception as e {
+        log.exception("live fetch failed for %s", src.id);
+        out.errors.append(src.name + ": " + str(e));
+        return out;
+    }
+    out.errors = list(res.errors);
+    out.queried = list(res.queried);
+    out.found = len(res.docs);
+    known = known_live_documents(src);
+    for d in res.docs {
+        if d["id"] in known or d["url"] in known {
+            continue;
+        }
+        known.add(d["id"]);
+        known.add(d["url"]);
+        out.docs.append(
+            SourceDocument(
+                id=d["id"],
+                kind=d["kind"],
+                ref=d["ref"],
+                title=d["title"],
+                published=d["published"],
+                fiscal_year=int(d["fiscal_year"]),
+                line_item=d["line_item"],
+                amount_pen=float(d["amount_pen"]),
+                excerpt=d["excerpt"],
+                url=d["url"],
+                provenance="live",
+                channel=d["channel"],
+                fetched=now()
+            )
+        );
+    }
+    return out;
+}
+
+"""The documents a scan in `mode` reads under `src`: every replay document (the walker
+shows the ones not yet published on `as_of` as skipped), or the newest live ones."""
+def documents_for(src: GovernmentSource, mode: str, as_of: str) -> list[SourceDocument] {
+    docs = source_documents(src);
+    if mode != "live" {
+        return [d for d in docs if d.provenance != "live"];
+    }
+    live = [d for d in docs if d.provenance == "live" and (not as_of or d.published <= as_of)];
+    return live[-LIVE_READ_LIMIT:];
 }
 
 """Visits a topic's official sources and reads what each had published by `as_of`."""
 walker:priv SourceSweep {
     has as_of: str = "",
         pace: float = 0.5,
+        mode: str = "replay",
         run_id: str = "",
         topic_id: str = "",
+        keywords: list[str] = [],
         read: list[DocBrief] = [],
         refs: list[str] = [],
         urls: list[str] = [],
+        fetched: int = 0,
+        errors: list[str] = [],
         steps: int = 0;
 
     def announce(n: any, phase: str, message: str, parent: str, via: str) {
@@ -217,27 +338,51 @@ walker:priv SourceSweep {
 
     can at_topic with Topic entry {
         self.topic_id = here.id;
+        self.keywords = list(here.keywords);
         visit [here->:MonitoredBy:->];
     }
 
     can at_source with GovernmentSource entry {
-        fresh = fetch_new_documents(here, self.as_of);
-        for d in fresh {
-            here +>:Published:+> d;
-        }
         self.announce(
             here,
             "enter",
-            "Reading " + here.name.lower() + " (" + here.publisher + ")",
+            "Reading " + here.name.lower() + " (" + here.publisher + ")" + (" - live" if self.mode == "live" else ""),
             self.topic_id,
             "MonitoredBy"
         );
-        visit :0: [here->:Published:->];
+        if self.mode == "live" {
+            try {
+                rep = fetch_new_documents(here, self.as_of, self.keywords);
+                for d in rep.docs {
+                    here +>:Published:+> d;
+                }
+                self.fetched += len(rep.docs);
+                self.announce(
+                    here,
+                    "analyze",
+                    "Fetched " + str(rep.found) + " matching publication(s) from the official channels, "
+                    + str(len(rep.docs)) + " new",
+                    self.topic_id,
+                    "MonitoredBy"
+                );
+                for e in rep.errors {
+                    self.errors.append(e);
+                    self.announce(here, "analyze", "Channel unavailable, skipped: " + e, self.topic_id, "MonitoredBy");
+                }
+            } except Exception as e {
+                log.exception("live sweep failed at %s", here.id);
+                self.errors.append(here.name + ": " + str(e));
+            }
+        }
+        visit :0: documents_for(here, self.mode, self.as_of);
     }
 
     can at_document with SourceDocument entry {
         src = [here<-:Published:<-][?:GovernmentSource];
         parent = src[0].id if src else "";
+        if (here.provenance == "live") != (self.mode == "live") {
+            return;
+        }
         if self.as_of and here.published > self.as_of {
             self.announce(
                 here, "skip", here.ref + " - not yet published on " + self.as_of, parent, "Published"
@@ -247,6 +392,8 @@ walker:priv SourceSweep {
         self.read.append(
             DocBrief(
                 ref=here.ref,
+                title=here.title,
+                provenance=here.provenance,
                 kind=here.kind,
                 published=here.published,
                 fiscal_year=here.fiscal_year,
@@ -262,7 +409,8 @@ walker:priv SourceSweep {
             if here.amount_pen >= 0
             else ""
         );
-        self.announce(here, "read", here.ref + " (" + here.published + ")" + figure, parent, "Published");
+        about = (" - " + here.title[:90] + ("…" if len(here.title) > 90 else "")) if here.provenance == "live" else "";
+        self.announce(here, "read", here.ref + " (" + here.published + ")" + figure + about, parent, "Published");
     }
 }
 
@@ -272,9 +420,12 @@ walker:priv HorizonScan {
         as_of: str = "",
         pace: float = 0.6,
         use_llm: bool = True,
+        mode: str = "replay",
         run_id: str = "",
         steps: int = 0,
         documents: int = 0,
+        fetched: int = 0,
+        errors: list[str] = [],
         raised: list[str] = [],
         analyzed_by: str = "",
         seen: list[str] = [],
@@ -306,16 +457,16 @@ walker:priv HorizonScan {
             self.as_of = today_iso();
         }
         run = ScanRun(
-            id=new_id("run"), trigger=self.trigger, as_of=self.as_of, started=now()
+            id=new_id("run"), trigger=self.trigger, as_of=self.as_of, started=now(), mode=self.mode
         );
         here +>:Ran:+> run;
         self.run_id = run.id;
         emit(
             "scan_started",
-            {"run": run.id, "trigger": self.trigger, "as_of": self.as_of, "llm": self.use_llm and llm_ready()}
+            {"run": run.id, "trigger": self.trigger, "as_of": self.as_of, "mode": self.mode, "llm": self.use_llm and llm_ready()}
         );
         self.announce(
-            here, "enter", "Scan " + run.id + " started (" + self.trigger + ") as of " + self.as_of
+            here, "enter", "Scan " + run.id + " started (" + self.trigger + ", " + self.mode + ") as of " + self.as_of
         );
         visit [here->:HasUser:->];
     }
@@ -343,9 +494,11 @@ walker:priv HorizonScan {
 
     can at_topic with Topic entry {
         self.announce(here, "enter", "Topic: " + here.title + " (FY" + str(here.watch_year) + ")", self.user_id, "Watches");
-        sweep = here spawn SourceSweep(as_of=self.as_of, pace=self.pace, run_id=self.run_id);
+        sweep = here spawn SourceSweep(as_of=self.as_of, pace=self.pace, mode=self.mode, run_id=self.run_id);
         self.steps += sweep.steps;
         self.documents += len(sweep.read);
+        self.fetched += sweep.fetched;
+        self.errors.extend(sweep.errors);
 
         delta = budget_delta(here.watch_year, sweep.read);
         self.announce(
@@ -355,7 +508,11 @@ walker:priv HorizonScan {
                 "Budget diff: FY" + str(delta.baseline_year) + " " + soles(delta.baseline_amount) + " -> FY"
                 + str(delta.current_year) + " " + soles(delta.current_amount) + " (" + str(delta.change_pct) + "%)"
                 if delta.has_current
-                else "Budget diff: no FY" + str(here.watch_year) + " budget published yet"
+                else (
+                    "Budget diff: live documents carry no extracted figures; " + str(len(sweep.read)) + " publication(s) go to the analysis as text"
+                    if self.mode == "live"
+                    else "Budget diff: no FY" + str(here.watch_year) + " budget published yet"
+                )
             ),
             self.user_id,
             "Watches"
@@ -384,7 +541,7 @@ walker:priv HorizonScan {
             self.announce(here, "clear", "No threat to the plan as of " + self.as_of + " (" + author + ")", self.user_id, "Watches");
             return;
         }
-        fingerprint = here.id + ":" + level + ":" + (delta.current_ref or "-");
+        fingerprint = ("live:" if self.mode == "live" else "") + here.id + ":" + level + ":" + (delta.current_ref or "-");
         existing = [a for a in topic_alerts(here) if a.fingerprint == fingerprint];
         if existing {
             alert = existing[0];
@@ -419,7 +576,8 @@ walker:priv HorizonScan {
                 confidence=assessment.confidence,
                 analyzed_by=author,
                 created=now(),
-                updated=now()
+                updated=now(),
+                mode=self.mode
             );
             here +>:Raised:+> alert;
             u = find_user(self.user_id);
@@ -478,6 +636,8 @@ walker:priv HorizonScan {
             r.documents = self.documents;
             r.alerts = len(self.raised);
             r.analyzed_by = self.analyzed_by or "rules";
+            r.fetched = self.fetched;
+            r.error = "; ".join(self.errors)[:1000];
             r.status = "done";
         }
         emit(
@@ -486,7 +646,10 @@ walker:priv HorizonScan {
                 "run": self.run_id,
                 "trigger": self.trigger,
                 "as_of": self.as_of,
+                "mode": self.mode,
                 "alerts": self.raised,
+                "fetched": self.fetched,
+                "errors": self.errors,
                 "steps": self.steps,
                 "analyzed_by": self.analyzed_by or "rules"
             }
@@ -494,8 +657,9 @@ walker:priv HorizonScan {
     }
 }
 
-"""Run one scan on the commons. One at a time: a second request while a scan runs returns ''."""
-def run_scan(trigger: str, as_of: str, pace: float, use_llm: bool = True) -> str {
+"""Run one scan on the commons in `mode` (replay | live). One at a time: a second request
+while a scan runs returns ''."""
+def run_scan(trigger: str, as_of: str, pace: float, use_llm: bool = True, mode: str = "replay") -> str {
     if not _scan_lock.acquire(blocking=False) {
         return "";
     }
@@ -503,7 +667,11 @@ def run_scan(trigger: str, as_of: str, pace: float, use_llm: bool = True) -> str
         _running[0] = trigger;
         ensure_seed();
         w = commons() spawn HorizonScan(
-            trigger=trigger, as_of=as_of, pace=max(0.0, min(pace, 3.0)), use_llm=use_llm
+            trigger=trigger,
+            as_of=as_of,
+            pace=max(0.0, min(pace, 3.0)),
+            use_llm=use_llm,
+            mode=scan_mode(mode)
         );
         return w.run_id;
     } except Exception as e {
@@ -523,12 +691,21 @@ def next_tick -> float {
 }
 
 """The autonomous monitor: every six hours the server walks every watched topic on its own,
-with no one at the keyboard. Open screens watch it happen like any other scan."""
+with no one at the keyboard, in CLEARHORIZON_MONITOR_MODE (live by default: it fetches
+the official channels). Open screens watch it happen like any other scan."""
 @schedule(trigger=ScheduleTrigger.STATIC, interval=21600)
 walker:priv AutonomousMonitor {
     can run with Root entry {
-        log.info("autonomous monitor tick");
-        run_scan("schedule", "", 0.35, True);
+        mode = monitor_mode();
+        log.info("autonomous monitor tick (%s)", mode);
+        if mode == "off" {
+            return;
+        }
+        try {
+            run_scan("schedule", "", 0.35, True, mode);
+        } except Exception {
+            log.exception("autonomous monitor tick failed");
+        }
     }
 }
 

@@ -16,6 +16,15 @@ entry-point = "web.main"
 [apps.mobile]
 kind = "mobile"
 entry-point = "mobile.main"
+# Workaround for jac 0.39.1: the API backend that `jac run --dev mobile` spawns
+# (`jac run --serve --no-client mobile/main.jac`) ignores --no-client and starts a
+# second Expo dev server instead of serving (recursion -> "port 8081 in use").
+# With platform = "web" that child serves the API. Consequence:
+#   jac run --dev mobile                  -> browser preview (react-native-web)
+#   JAC_SERVE_HOST=0.0.0.0 jac run --dev --platform auto mobile  -> Expo Go (QR code)
+# JAC_SERVE_HOST=0.0.0.0 lets the phone reach the API over the LAN; [serve] host
+# below keeps 127.0.0.1 otherwise (an [apps.mobile.serve] overlay is not honored).
+platform = "web"
 
 [apps.cli]
 kind = "cli"
@@ -60,6 +69,20 @@ vite = "^6.4.1"
 typescript = "^5.3.3"
 "@types/react" = "^19.2.0"
 "@types/react-dom" = "^19.2.0"
+
+# Expo SDK 58 for the phone app: jac 0.39.1 scaffolds SDK 57, but the App Store's
+# Expo Go only runs the latest SDK (58). These override the scaffold's versions.
+[dependencies.npm.native]
+expo = "~58.0.26"
+expo-asset = "~58.0.21"
+expo-constants = "~58.0.16"
+expo-secure-store = "~58.0.3"
+expo-status-bar = "~58.0.5"
+react = "19.3.0"
+react-native = "0.88.1"
+react-native-gesture-handler = "~3.3.0"
+react-native-safe-area-context = "~5.11.1"
+react-native-screens = "~4.30.1"
 
 [dependencies.pypi]
 litellm = "~=1.106"
