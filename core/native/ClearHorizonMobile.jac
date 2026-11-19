@@ -57,7 +57,7 @@ def AlertBody(a: AlertView) -> JsxElement {
     <View style={styles.card}>
         <Pill label={a.severity.upper()} tone={sev_color(a.severity)}/>
         <Text style={styles.h2}>{a.headline}</Text>
-        {(<Text style={[styles.small, {"color": C.accent}]}>{str(a.lead_days) + " days of warning before the call was due to open"}</Text>) if a.lead_days > 0 else <View/>}
+        {(<Text style={[styles.small, {"color": C.accent}]}>{str(a.lead_days) + " days of warning before the key date"}</Text>) if a.lead_days > 0 else <View/>}
         <Text style={styles.text}>{a.summary}</Text>
         {(
             <View style={{"gap": 6, "marginTop": 4}}>

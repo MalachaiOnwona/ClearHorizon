@@ -19,9 +19,10 @@ import from core.graph {
     alert_steps,
     find_step,
     find_alert,
+    alert_topic,
     scan_runs
 }
-import from core.analysis { llm_ready }
+import from core.analysis { llm_ready, WatchDraft, known_institution_lines }
 import from core.live { emit, events_after, latest_seq, wait_events }
 import from core.monitor {
     SCHEDULE_SECONDS,
@@ -33,16 +34,24 @@ import from core.monitor {
     monitor_mode,
     documents_for,
     next_tick,
-    node_view
+    node_view,
+    scans_topic,
+    create_watch,
+    update_watch,
+    delete_watch,
+    set_watch_active,
+    update_person,
+    draft_watch_for,
+    the_user
 }
 import from core.replay { REPLAY_POINTS }
 
 """Every endpoint ClearHorizon serves.
 
-They are `def:pub`: ClearHorizon V1 watches public information for a demo persona, so
-everything lives on the shared commons graph and anyone with the link can watch the
-walker. Per-user watches (each person's plan on their own root) are a `def:protect`
-switch away, as in diffwalker.
+They are `def:pub`: ClearHorizon has one person (no accounts yet), so everything lives
+on the shared commons graph and anyone who can reach the server can watch the walker and
+edit the watches. Per-user watches (each person's plan on their own root) are a
+`def:protect` switch away, as in diffwalker.
 """
 obj GraphNode {
     has id: str = "",
@@ -72,6 +81,7 @@ obj StepView {
 obj AlertView {
     has id: str = "",
         topic: str = "",
+        topic_title: str = "",
         severity: str = "",
         headline: str = "",
         summary: str = "",
@@ -128,7 +138,51 @@ obj TopicView {
         status: str = "",
         watch_year: int = 0,
         expected_open: str = "",
-        last_as_of: str = "";
+        last_as_of: str = "",
+        kind: str = "",
+        origin: str = "",
+        active: bool = True;
+}
+
+"""A watch as the setup screen edits it: the whole profile."""
+obj WatchView {
+    has id: str = "",
+        title: str = "",
+        kind: str = "program",
+        description: str = "",
+        jurisdiction: str = "Peru",
+        program: str = "",
+        agency: str = "",
+        institutions: list[str] = [],
+        sector: str = "",
+        keywords: list[str] = [],
+        also_match: list[str] = [],
+        gazette_query: str = "",
+        threat_terms: list[str] = [],
+        budget_line: str = "",
+        watch_year: int = 0,
+        expected_open: str = "",
+        status: str = "",
+        origin: str = "user",
+        active: bool = True,
+        drafted_by: str = "",
+        last_scanned: float = 0.0,
+        live_documents: int = 0,
+        alerts: int = 0;
+}
+
+obj WatchesView {
+    has person: PersonView = PersonView(),
+        watches: list[WatchView] = [],
+        llm: bool = False,
+        model: str = "",
+        institutions: list[str] = [];
+}
+
+obj DraftResult {
+    has watch: WatchView = WatchView(),
+        drafted_by: str = "rules",
+        notes: str = "";
 }
 
 obj Snapshot {
@@ -173,10 +227,16 @@ def _node(v: dict[str, any]) -> GraphNode {
     );
 }
 
+def topic_title_of(a: Alert) -> str {
+    t = alert_topic(a);
+    return t.title if t else "";
+}
+
 def _alert(a: Alert) -> AlertView {
     return AlertView(
         id=a.id,
         topic=a.topic_id,
+        topic_title=topic_title_of(a),
         severity=a.severity,
         headline=a.headline,
         summary=a.summary,
@@ -222,7 +282,7 @@ def build_snapshot(mode: str = "replay") -> Snapshot {
         out.person = PersonView(name=u.name, profile=u.profile, plan=u.plan, plan_deadline=u.plan_deadline);
         out.nodes.append(_node(node_view(u)));
         out.edges.append(GraphEdge(src="root", dst=u.id, kind="HasUser"));
-        for t in user_topics(u) {
+        for t in [x for x in user_topics(u) if scans_topic(x, mode)] {
             out.topics.append(
                 TopicView(
                     id=t.id,
@@ -231,7 +291,10 @@ def build_snapshot(mode: str = "replay") -> Snapshot {
                     status=t.status,
                     watch_year=t.watch_year,
                     expected_open=t.expected_open,
-                    last_as_of=t.last_as_of
+                    last_as_of=t.last_as_of,
+                    kind=t.kind,
+                    origin=t.origin,
+                    active=t.active
                 )
             );
             out.nodes.append(_node(node_view(t)));
@@ -300,15 +363,162 @@ def:pub start_scan(as_of: str, pace: float, use_llm: bool, mode: str = "replay")
     return ScanResult(run_id=rid, status="done" if rid else "failed");
 }
 
-"""Clear alerts, next steps and scan history to replay the case from the start."""
-def:pub reset_demo -> int {
+"""Clear the alerts, next steps and scan history of one mode (replay | live; '' = both).
+Watches and fetched documents stay."""
+def:pub reset_demo(mode: str = "replay") -> int {
     if scan_running() {
         return -1;
     }
     ensure_seed();
-    n = reset_replay();
-    emit("reset", {"removed": n});
+    n = reset_replay(scan_mode(mode) if mode else "");
+    emit("reset", {"removed": n, "mode": mode});
     return n;
+}
+
+def watch_view(t: Topic) -> WatchView {
+    live = 0;
+    for s in topic_sources(t) {
+        live += len([d for d in source_documents(s) if d.provenance == "live"]);
+    }
+    return WatchView(
+        id=t.id,
+        title=t.title,
+        kind=t.kind,
+        description=t.description,
+        jurisdiction=t.jurisdiction,
+        program=t.program,
+        agency=t.agency,
+        institutions=list(t.institutions),
+        sector=t.sector,
+        keywords=list(t.keywords),
+        also_match=list(t.also_match),
+        gazette_query=t.gazette_query,
+        threat_terms=list(t.threat_terms),
+        budget_line=t.budget_line,
+        watch_year=t.watch_year,
+        expected_open=t.expected_open,
+        status=t.status,
+        origin=t.origin,
+        active=t.active,
+        drafted_by=t.drafted_by,
+        last_scanned=t.last_scanned,
+        live_documents=live,
+        alerts=len(topic_alerts(t))
+    );
+}
+
+def draft_view(d: WatchDraft) -> WatchView {
+    return WatchView(
+        title=d.title,
+        kind=d.kind,
+        description=d.description,
+        jurisdiction=d.jurisdiction,
+        program=d.program,
+        agency=d.agency,
+        institutions=list(d.institutions),
+        sector=d.sector,
+        keywords=list(d.keywords),
+        also_match=list(d.also_match),
+        gazette_query=d.gazette_query,
+        threat_terms=list(d.threat_terms),
+        budget_line=d.budget_line,
+        watch_year=d.watch_year,
+        expected_open=d.expected_open
+    );
+}
+
+"""The person and every watch, with its full profile, for the setup screen."""
+def:pub watches(nonce: int) -> WatchesView {
+    ensure_seed();
+    out = WatchesView(llm=llm_ready(), model=model_name(), institutions=known_institution_lines());
+    u = the_user();
+    if u {
+        out.person = PersonView(name=u.name, profile=u.profile, plan=u.plan, plan_deadline=u.plan_deadline);
+        out.watches = [watch_view(t) for t in user_topics(u)];
+    }
+    return out;
+}
+
+"""Draft a watch profile from what the person typed: by the model when `use_llm` and a
+key are available, else by the offline concept rules. Nothing is saved yet."""
+def:pub draft_watch_from_text(request: str, use_llm: bool) -> DraftResult {
+    if not request.strip() {
+        return DraftResult(notes="Describe what you want to watch first.");
+    }
+    (d, author) = draft_watch_for(request, use_llm);
+    return DraftResult(watch=draft_view(d), drafted_by=author, notes=d.notes);
+}
+
+"""Create (empty `topic_id`) or update a watch from the setup form."""
+def:pub save_watch(
+    topic_id: str,
+    title: str,
+    kind: str,
+    description: str,
+    program: str,
+    agency: str,
+    institutions: list[str],
+    sector: str,
+    keywords: list[str],
+    also_match: list[str],
+    gazette_query: str,
+    threat_terms: list[str],
+    budget_line: str,
+    watch_year: int,
+    expected_open: str,
+    drafted_by: str = "form"
+) -> WatchView {
+    d = WatchDraft(
+        title=title,
+        kind=kind,
+        description=description,
+        jurisdiction="Peru",
+        program=program,
+        agency=agency,
+        institutions=institutions,
+        sector=sector,
+        keywords=keywords,
+        also_match=also_match,
+        gazette_query=gazette_query,
+        threat_terms=threat_terms,
+        budget_line=budget_line,
+        watch_year=watch_year,
+        expected_open=expected_open
+    );
+    t = update_watch(topic_id, d) if topic_id else create_watch(d, drafted_by);
+    if t is None {
+        return WatchView();
+    }
+    emit("watches", {"id": t.id});
+    return watch_view(t);
+}
+
+def:pub pause_watch(topic_id: str, active: bool) -> bool {
+    ok = set_watch_active(topic_id, active);
+    if ok {
+        emit("watches", {"id": topic_id});
+    }
+    return ok;
+}
+
+"""Delete a watch you set up, with its documents and alerts (the demo watch can only be paused)."""
+def:pub remove_watch(topic_id: str) -> int {
+    if scan_running() {
+        return -1;
+    }
+    n = delete_watch(topic_id);
+    if n > 0 {
+        emit("watches", {"id": topic_id});
+    }
+    return n;
+}
+
+def:pub save_person(name: str, profile: str, plan: str, plan_deadline: str) -> bool {
+    ok = update_person(name, profile, plan, plan_deadline);
+    if ok {
+        emit("watches", {"person": True});
+    }
+    return ok;
 }
 
 def:pub set_step_done(step_id: str, done: bool) -> bool {

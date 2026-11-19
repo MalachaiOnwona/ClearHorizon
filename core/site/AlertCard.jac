@@ -55,10 +55,13 @@ def:pub AlertCard(alert: AlertView, compact: bool = False, on_change: any = None
                 as of {alert.as_of}{" · "}{"by llm" if alert.analyzed_by == "llm" else "rules"}{" · "}confidence {str(round(alert.confidence * 100))}%
             </span>
         </header>
+        {if alert.topic_title {
+            <div className="alert-topic">{alert.topic_title}</div>
+        }}
         <h3 className="alert-headline">{alert.headline}</h3>
         {if alert.lead_days > 0 {
             <div className="lead-callout">
-                <strong>{str(alert.lead_days)} days</strong> of warning before the call was due to open
+                <strong>{str(alert.lead_days)} days</strong> of warning before the key date
             </div>
         }}
         <p className="alert-summary">{alert.summary}</p>

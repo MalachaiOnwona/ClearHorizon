@@ -4,6 +4,7 @@ import from core.site.live { start_live, on_live }
 
 glob NAV: list[dict[str, str]] = [
          {"to": "/", "label": "Monitor"},
+         {"to": "/watches", "label": "Watches"},
          {"to": "/alerts", "label": "Alerts"},
          {"to": "/mobile", "label": "Mobile"}
      ];
@@ -65,7 +66,7 @@ def:pub Shell -> JsxElement {
             <Outlet/>
         </main>
         <footer className="foot">
-            ClearHorizon V1 · replay of the Anthony case. Budget figures in the replay set are illustrative and every alert links to the official portal it came from.
+            ClearHorizon · live watches over El Peruano, gob.pe and Congreso, plus a replay of the Anthony case. Budget figures in the replay set are illustrative and every alert links to the official portal it came from.
         </footer>
     </div>
 }

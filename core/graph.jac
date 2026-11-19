@@ -52,12 +52,31 @@ node Topic(CommonsNode) {
         expected_open: str = "",
         status: str = "unscanned",
         last_scanned: float = 0.0,
-        last_as_of: str = "";
+        last_as_of: str = "",
+        description: str = "",
+        institutions: list[str] = [],
+        sector: str = "",
+        gazette_query: str = "",
+        also_match: list[str] = [],
+        threat_terms: list[str] = [],
+        budget_line: str = "",
+        origin: str = "seed",
+        active: bool = True,
+        drafted_by: str = "",
+        created: float = 0.0;
 }
 
 sem Topic = "A public program, law or budget line the user depends on and wants watched.";
 sem Topic.watch_year = "The fiscal year whose funding the user's plan depends on.";
-sem Topic.expected_open = "When the program normally opens its call (ISO date).";
+sem Topic.expected_open = "The key date: when the program opens its call, or when the plan needs the resource (ISO date).";
+sem Topic.description = "What the person asked to watch, in their own words.";
+sem Topic.institutions = "gob.pe institution slugs whose legal norms are read (e.g. pronabec, minedu).";
+sem Topic.sector = "The ministry sector as El Peruano names the issuer (e.g. educacion, salud, trabajo).";
+sem Topic.gazette_query = "The one precise query for El Peruano's full-text search (an acronym or program name).";
+sem Topic.also_match = "Extra words that make a publication relevant, without being searched on their own.";
+sem Topic.threat_terms = "Topic-specific phrases that signal a threat in a publication (Spanish, e.g. 'congela remuneraciones').";
+sem Topic.origin = "seed: the built-in demo watch with its replay set; user: a watch the person set up.";
+sem Topic.active = "False pauses the watch: scans skip it.";
 
 node GovernmentSource(CommonsNode) {
     has id: str = "",

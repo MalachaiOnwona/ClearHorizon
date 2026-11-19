@@ -6,9 +6,14 @@ Each adapter talks to one public channel and returns plain dicts shaped like a
     El Peruano    busquedas.elperuano.pe   full-text search of the official gazette
                                            (the site's own `_root.data` loader, turbo-stream JSON)
     gob.pe        www.gob.pe/institucion/<inst>/normas-legales?term=...
-                                           norms each entity publishes (PRONABEC, MEF, MINEDU)
+                                           norms each entity publishes (any gob.pe institution
+                                           a watch names, plus MEF for the budget law)
     Congreso      api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
                                            bills (proyectos de ley) by keyword, JSON
+
+What to search for comes from the watch (`WatchProfile`: keywords, the gazette query,
+the institutions, the sector), so the same adapters serve a scholarship, a salary scale
+or any other public program.
 
 Rules every adapter follows:
 - stdlib only (urllib), a request timeout, a browser User-Agent, one retry;
@@ -271,13 +276,16 @@ BUDGET_TERMS = ["transferencia de partidas", "credito suplementario", "creditos 
 BUDGET_ISSUERS = ["educacion", "economia y finanzas"]
 
 
-def el_peruano(kind: str, query: str, terms: list[str], window: tuple[str, str], res: FetchResult) -> None:
+def el_peruano(kind: str, query: str, terms: list[str], window: tuple[str, str], res: FetchResult,
+               issuers: list[str] | None = None) -> None:
     """Norms from the gazette whose summary is about the watched programme.
 
-    decree: the summary names a watch term (or a 'beca').
+    decree: the summary names a watch term (`terms` already include the profile's
+            also-match words).
     budget: the summary is a budget instrument (transfer, supplementary credit...) issued
-            by Education or Economy, or naming a watch term.
+            by the watch's sector or by Economy, or naming a watch term.
     """
+    issuers = issuers or BUDGET_ISSUERS
     label = "El Peruano: " + query + " (" + kind + ")"
     res.queried.append(label)
     try:
@@ -293,9 +301,9 @@ def el_peruano(kind: str, query: str, terms: list[str], window: tuple[str, str],
         issuer = clean(h.get("distributor") or "")
         if routine(sumilla):
             continue
-        names_topic = relevant(sumilla, terms + ["beca"])
+        names_topic = relevant(sumilla, terms)
         budgetish = relevant(sumilla, BUDGET_TERMS)
-        if kind == "budget" and not (budgetish and (names_topic or relevant(issuer, BUDGET_ISSUERS))):
+        if kind == "budget" and not (budgetish and (names_topic or relevant(issuer, issuers))):
             continue
         if kind == "decree" and (not names_topic or budgetish):
             continue
@@ -426,39 +434,90 @@ def congreso(kind: str, terms: list[str], must: list[str], res: FetchResult,
 # --------------------------------------------------------------------------- entry point
 
 
-def fetch_live(kind: str, keywords: list[str], as_of: str = "") -> FetchResult:
-    """Every live document a source of `kind` (budget | decree | motion) has for these
-    watch keywords, published within the lookback window ending `as_of` (default today).
+@dataclass
+class WatchProfile:
+    """What a watch tells the adapters: what to search for and what counts as relevant.
+
+    keywords       searched one by one (generic words in GENERIC are never searched)
+    also_match     make a publication relevant without being searched ('beca')
+    gazette_query  the one precise El Peruano query (an acronym such as PRONABEC)
+    institutions   gob.pe institution slugs whose legal norms are read ('pronabec', 'minedu')
+    sector         the issuing sector as El Peruano names it ('educacion', 'salud')
+    """
+    keywords: list[str] = field(default_factory=list)
+    also_match: list[str] = field(default_factory=list)
+    gazette_query: str = ""
+    institutions: list[str] = field(default_factory=list)
+    sector: str = ""
+
+    @classmethod
+    def of(cls, spec: Any) -> "WatchProfile":
+        """From a WatchProfile, a dict with the same keys, or a bare keyword list."""
+        if isinstance(spec, WatchProfile):
+            return spec
+        if isinstance(spec, dict):
+            return cls(
+                keywords=[str(k) for k in spec.get("keywords") or [] if str(k).strip()],
+                also_match=[str(k) for k in spec.get("also_match") or [] if str(k).strip()],
+                gazette_query=str(spec.get("gazette_query") or "").strip(),
+                institutions=[slug(i) for i in spec.get("institutions") or [] if slug(i)],
+                sector=str(spec.get("sector") or "").strip(),
+            )
+        return cls(keywords=[str(k) for k in spec or [] if str(k).strip()])
+
+
+def slug(institution: Any) -> str:
+    """'gob.pe/institucion/minedu', 'MINEDU ' or 'minedu' -> 'minedu'."""
+    s = fold(str(institution or "")).strip().strip("/")
+    s = s.rsplit("/", 1)[-1]
+    return re.sub(r"[^a-z0-9-]", "", s)
+
+
+def fetch_live(kind: str, spec: Any, as_of: str = "") -> FetchResult:
+    """Every live document a source of `kind` (budget | decree | motion) has for this
+    watch (`spec`: a WatchProfile, a dict of its fields, or a bare keyword list),
+    published within the lookback window ending `as_of` (default today).
     Deduplicated within the result; never raises."""
     res = FetchResult()
-    terms = specific_terms(keywords) or ["PRONABEC"]
+    prof = WatchProfile.of(spec)
+    terms = specific_terms(prof.keywords)
+    if prof.gazette_query and not any(fold(t) == fold(prof.gazette_query) for t in terms):
+        terms = [prof.gazette_query] + terms
+    if not terms:
+        res.errors.append("the watch has no specific keywords to search for")
+        return res
+    match = terms + [t for t in prof.also_match if fold(t).strip()]
     end = as_of or _dt.date.today().isoformat()
     try:
         start = (_dt.date.fromisoformat(end) - _dt.timedelta(days=LOOKBACK_DAYS)).isoformat()
     except ValueError:
         start = ""
     # The gazette's full-text search is word-based and matches whole PDFs: the agency's
-    # acronym is the one precise query. Summaries are then filtered per source kind.
-    ep_query = "PRONABEC" if any(fold(t) == "pronabec" for t in terms) else terms[0]
+    # acronym (the profile's gazette query) is the one precise query. Summaries are then
+    # filtered per source kind.
+    ep_query = prof.gazette_query or terms[0]
+    issuers = ([fold(prof.sector)] if prof.sector else []) + ["economia y finanzas"]
     try:
         if kind == "decree":
-            # norms naming the programme or its agency: the gazette, and PRONABEC's own page
-            el_peruano(kind, ep_query, terms, (start, end), res)
-            gob_pe(kind, "pronabec", ["Bicentenario", ""], terms + ["beca"], res)
+            # norms naming the programme or its agency: the gazette, and each watched
+            # institution's own norms page (searched by the most specific terms, plus its latest)
+            el_peruano(kind, ep_query, match, (start, end), res)
+            for inst in prof.institutions:
+                inst_terms = [t for t in terms if fold(t) != fold(inst)][:2] + [""]
+                gob_pe(kind, inst, inst_terms, match, res)
         elif kind == "motion":
             # bills that name the programme (the annual budget bill is the budget source's)
-            congreso(kind, terms, [], res, exclude=[BUDGET_LAW])
+            congreso(kind, terms[:4], [], res, exclude=[BUDGET_LAW])
         elif kind == "budget":
-            # the annual budget bill and law, supplementary credits, and transfers for PRONABEC
-            # the bill itself, its companions and supplementary credits - not every bill
-            # that amends one article of the current law, unless it names the programme
+            # the annual budget bill and law, its companions and supplementary credits - not
+            # every bill that amends one article of the current law, unless it names the topic
             congreso(kind, [BUDGET_LAW + " para el Año Fiscal"], [], res,
                      title_must=["presupuesto del sector publico para el ano fiscal"],
                      head_or_terms=(["ley de presupuesto", "ley de equilibrio", "ley de endeudamiento",
                                      "creditos suplementarios", "credito suplementario"],
-                                    terms + ["beca", "educacion"]))
+                                    match + ([prof.sector] if prof.sector else [])))
             gob_pe(kind, "mef", [BUDGET_LAW], [], res, title_must=["presupuesto"])
-            el_peruano(kind, ep_query, terms, (start, end), res)
+            el_peruano(kind, ep_query, match, (start, end), res, issuers=issuers)
         else:
             res.errors.append("no live adapter for source kind '" + kind + "'")
     except Exception as e:  # noqa: BLE001 - belt and braces: adapters already catch
@@ -482,9 +541,15 @@ def fetch_live(kind: str, keywords: list[str], as_of: str = "") -> FetchResult:
 if __name__ == "__main__":
     import sys
 
-    kw = sys.argv[1:] or ["PRONABEC", "Generación del Bicentenario", "presupuesto"]
+    # python3 -I core/adapters.py [keyword ...]   (default: the demo scholarship watch)
+    kw = sys.argv[1:]
+    spec: Any = kw or {
+        "keywords": ["PRONABEC", "Generación del Bicentenario", "presupuesto"],
+        "also_match": ["beca"], "gazette_query": "PRONABEC",
+        "institutions": ["pronabec"], "sector": "educacion",
+    }
     for k in ("budget", "decree", "motion"):
-        r = fetch_live(k, kw)
+        r = fetch_live(k, spec)
         print("== " + k + ": " + str(len(r.docs)) + " document(s)")
         for d in r.docs:
             print("  " + d["published"] + "  " + d["ref"][:70] + "  [" + d["channel"] + "]")

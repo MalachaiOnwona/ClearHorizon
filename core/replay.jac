@@ -41,7 +41,14 @@ glob URL_EL_PERUANO: str = "https://busquedas.elperuano.pe/",
              "presupuesto"
          ],
          "watch_year": 2025,
-         "expected_open": "2025-03-15"
+         "expected_open": "2025-03-15",
+         "description": "Beca Generación del Bicentenario 2025: will the 2025 call be funded?",
+         "institutions": ["pronabec"],
+         "sector": "educacion",
+         "gazette_query": "PRONABEC",
+         "also_match": ["beca"],
+         "threat_terms": ["sin financiamiento para nuevas becas"],
+         "budget_line": "PRONABEC - Beca Generación del Bicentenario, new awards"
      },
      SOURCE_SEED: list[dict[str, str]] = [
          {

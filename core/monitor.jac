@@ -34,16 +34,21 @@ import from core.graph {
 import from core.analysis {
     DocBrief,
     RiskLevel,
+    WatchDraft,
     assess,
     budget_delta,
+    draft_watch,
     llm_ready,
     next_steps,
+    normalize_draft,
     risk_name,
+    signal_line,
     soles,
-    step_kind_name
+    step_kind_name,
+    text_signals
 }
 import from core.live { emit }
-import from core.replay { USER_SEED, TOPIC_SEED, SOURCE_SEED, DOCUMENT_SEED }
+import from core.replay { USER_SEED, TOPIC_SEED, SOURCE_SEED, DOCUMENT_SEED, URL_EL_PERUANO, URL_CONGRESO, URL_MEF_CONSULTA }
 import from core.adapters { fetch_live }
 
 """The monitoring agent: seeding, the HorizonScan walker, and the @schedule that runs it.
@@ -113,9 +118,27 @@ def node_view(n: any) -> dict[str, any] {
     return {"id": "root", "type": "root", "label": "ClearHorizon", "sub": "system core"};
 }
 
+"""Copy the demo watch's profile onto a seeded topic stored before topics had one."""
+def backfill_seed_profile(t: Topic) {
+    if t.id != TOPIC_SEED["id"] or t.institutions or t.sector {
+        return;
+    }
+    t.origin = "seed";
+    t.description = TOPIC_SEED["description"];
+    t.institutions = list(TOPIC_SEED["institutions"]);
+    t.sector = TOPIC_SEED["sector"];
+    t.gazette_query = TOPIC_SEED["gazette_query"];
+    t.also_match = list(TOPIC_SEED["also_match"]);
+    t.threat_terms = list(TOPIC_SEED["threat_terms"]);
+    t.budget_line = TOPIC_SEED["budget_line"];
+}
+
 """Build the Anthony-case graph on the commons the first time anything looks at it."""
 def ensure_seed -> bool {
     if users() {
+        for t in all_topics() {
+            backfill_seed_profile(t);
+        }
         return False;
     }
     c = commons();
@@ -137,8 +160,11 @@ def ensure_seed -> bool {
         agency=TOPIC_SEED["agency"],
         keywords=list(TOPIC_SEED["keywords"]),
         watch_year=int(TOPIC_SEED["watch_year"]),
-        expected_open=TOPIC_SEED["expected_open"]
+        expected_open=TOPIC_SEED["expected_open"],
+        origin="seed",
+        created=now()
     );
+    backfill_seed_profile(t);
     u +>:Watches:+> t;
     by_id: dict[str, GovernmentSource] = {};
     for s in SOURCE_SEED {
@@ -172,11 +198,15 @@ def ensure_seed -> bool {
     return True;
 }
 
-"""Drop every alert, next step and scan run, and mark the topics unscanned: a fresh replay."""
-def reset_replay -> int {
+"""Drop the alerts, next steps and scan runs of `mode` (replay | live; '' = both) and mark
+the topics that mode scans unscanned. Watches and fetched documents stay."""
+def reset_replay(mode: str = "") -> int {
     removed = 0;
     for t in all_topics() {
         for a in topic_alerts(t) {
+            if mode and a.mode != mode {
+                continue;
+            }
             for s in alert_steps(a) {
                 del s;
                 removed += 1;
@@ -184,15 +214,220 @@ def reset_replay -> int {
             del a;
             removed += 1;
         }
-        t.status = "unscanned";
-        t.last_scanned = 0.0;
-        t.last_as_of = "";
+        if not mode or scans_topic(t, mode) {
+            t.status = "unscanned";
+            t.last_scanned = 0.0;
+            t.last_as_of = "";
+        }
     }
     for r in [commons()->:Ran:->][?:ScanRun] {
+        if mode and r.mode != mode {
+            continue;
+        }
         del r;
         removed += 1;
     }
     return removed;
+}
+
+"""Which topics a scan in `mode` walks: replay walks the demo watch (the only one with a
+historical replay set); live walks every active watch."""
+def scans_topic(t: Topic, mode: str) -> bool {
+    if mode == "live" {
+        return t.active;
+    }
+    return t.origin == "seed";
+}
+
+def scanned_topics(mode: str) -> list[Topic] {
+    return [t for t in all_topics() if scans_topic(t, scan_mode(mode))];
+}
+
+"""What the live adapters search for this watch (core/adapters.py WatchProfile)."""
+def profile_of(t: Topic) -> dict[str, any] {
+    return {
+        "keywords": list(t.keywords),
+        "also_match": list(t.also_match),
+        "gazette_query": t.gazette_query,
+        "institutions": list(t.institutions),
+        "sector": t.sector
+    };
+}
+
+"""Every word that makes a publication 'about' this watch, for the text rules."""
+def topic_terms(t: Topic) -> list[str] {
+    terms = [k for k in t.keywords if k.strip()] + [k for k in t.also_match if k.strip()];
+    if t.gazette_query {
+        terms.append(t.gazette_query);
+    }
+    return terms;
+}
+
+# ------------------------------------------------------------------ watches (topics)
+
+def source_specs(t: Topic) -> list[dict[str, str]] {
+    insts = ", ".join(["gob.pe/" + i for i in t.institutions]);
+    return [
+        {
+            "kind": "budget",
+            "name": "Public budget",
+            "publisher": "Congreso (budget bills) · MEF · El Peruano",
+            "url": URL_MEF_CONSULTA,
+            "cadence": "Budget bill by 30 Aug, law by December, credits and transfers all year"
+        },
+        {
+            "kind": "decree",
+            "name": "Official decrees and norms",
+            "publisher": "El Peruano" + (" · " + insts if insts else ""),
+            "url": URL_EL_PERUANO,
+            "cadence": "Daily"
+        },
+        {
+            "kind": "motion",
+            "name": "Legislative motions",
+            "publisher": "Congreso de la República",
+            "url": URL_CONGRESO,
+            "cadence": "Weekly sessions"
+        }
+    ];
+}
+
+"""Attach the three official channels to a watch the person set up (or refresh their
+labels after an edit). The demo watch keeps the sources it was seeded with."""
+def ensure_sources(t: Topic) {
+    have = topic_sources(t);
+    for spec in source_specs(t) {
+        found = [s for s in have if s.kind == spec["kind"]];
+        if found {
+            if t.origin != "seed" {
+                found[0].publisher = spec["publisher"];
+            }
+            continue;
+        }
+        src = GovernmentSource(
+            id=t.id + "-" + spec["kind"],
+            kind=spec["kind"],
+            name=spec["name"],
+            publisher=spec["publisher"],
+            url=spec["url"],
+            cadence=spec["cadence"]
+        );
+        t +>:MonitoredBy:+> src;
+    }
+}
+
+def apply_draft(t: Topic, d: WatchDraft) {
+    t.title = d.title;
+    t.kind = d.kind;
+    t.jurisdiction = d.jurisdiction;
+    t.program = d.program;
+    t.agency = d.agency;
+    t.keywords = list(d.keywords);
+    t.watch_year = d.watch_year;
+    t.expected_open = d.expected_open;
+    t.description = d.description;
+    t.institutions = list(d.institutions);
+    t.sector = d.sector;
+    t.gazette_query = d.gazette_query;
+    t.also_match = list(d.also_match);
+    t.threat_terms = list(d.threat_terms);
+    t.budget_line = d.budget_line;
+}
+
+def find_topic(topic_id: str) -> Topic | None {
+    found = [t for t in all_topics() if t.id == topic_id];
+    return found[0] if found else None;
+}
+
+def the_user -> User | None {
+    ensure_seed();
+    us = users();
+    return us[0] if us else None;
+}
+
+"""Save a new watch for the (single) user, with its three official channels."""
+def create_watch(d: WatchDraft, drafted_by: str = "form") -> Topic | None {
+    u = the_user();
+    if u is None {
+        return None;
+    }
+    d = normalize_draft(d, today_iso());
+    t = Topic(id=new_id("t"), origin="user", active=True, drafted_by=drafted_by, created=now());
+    apply_draft(t, d);
+    u +>:Watches:+> t;
+    ensure_sources(t);
+    return t;
+}
+
+"""Change a watch's profile. Its alerts stay; the next scan reads with the new profile."""
+def update_watch(topic_id: str, d: WatchDraft) -> Topic | None {
+    t = find_topic(topic_id);
+    if t is None {
+        return None;
+    }
+    origin = t.origin;
+    apply_draft(t, normalize_draft(d, today_iso()));
+    t.origin = origin;
+    ensure_sources(t);
+    return t;
+}
+
+def set_watch_active(topic_id: str, active: bool) -> bool {
+    t = find_topic(topic_id);
+    if t is None {
+        return False;
+    }
+    t.active = active;
+    return True;
+}
+
+"""Remove a watch the person set up, with its sources, documents, alerts and steps.
+The demo watch can only be paused: replay mode depends on it."""
+def delete_watch(topic_id: str) -> int {
+    t = find_topic(topic_id);
+    if t is None or t.origin == "seed" {
+        return -1;
+    }
+    removed = 0;
+    for a in topic_alerts(t) {
+        for st in alert_steps(a) {
+            del st;
+            removed += 1;
+        }
+        del a;
+        removed += 1;
+    }
+    for src in topic_sources(t) {
+        for d in [src->:Published:->][?:SourceDocument] {
+            del d;
+            removed += 1;
+        }
+        del src;
+        removed += 1;
+    }
+    del t;
+    return removed + 1;
+}
+
+"""Change the person's plan (the single user's)."""
+def update_person(name: str, profile: str, plan: str, plan_deadline: str) -> bool {
+    u = the_user();
+    if u is None {
+        return False;
+    }
+    u.name = name.strip() or u.name;
+    u.profile = profile.strip();
+    u.plan = plan.strip();
+    u.plan_deadline = plan_deadline.strip()[:10];
+    return True;
+}
+
+"""Draft a watch from what the person typed (by llm, or the offline concept rules)."""
+def draft_watch_for(request: str, use_llm: bool) -> tuple[WatchDraft, str] {
+    u = the_user();
+    person = (u.name + " - " + u.profile) if u else "";
+    plan = u.plan if u else "";
+    return draft_watch(request, person, plan, today_iso(), use_llm);
 }
 
 def scan_running -> str {
@@ -252,10 +487,12 @@ channels (El Peruano, gob.pe for PRONABEC/MEF, Congreso: see core/adapters.py) t
 the topic's watch keywords, and returns the ones not already on the graph as
 SourceDocuments (provenance "live"); the walker attaches them before reading.
 Never raises: unreachable channels come back in `errors`."""
-def fetch_new_documents(src: GovernmentSource, as_of: str, keywords: list[str]) -> FetchReport {
+def fetch_new_documents(src: GovernmentSource, as_of: str, profile: dict[str, any]) -> FetchReport {
     out = FetchReport();
+    topics = [src<-:MonitoredBy:<-][?:Topic];
+    scope = topics[0].id if topics else src.id;
     try {
-        res = fetch_live(src.kind, keywords, as_of);
+        res = fetch_live(src.kind, profile, as_of);
     } except Exception as e {
         log.exception("live fetch failed for %s", src.id);
         out.errors.append(src.name + ": " + str(e));
@@ -266,14 +503,16 @@ def fetch_new_documents(src: GovernmentSource, as_of: str, keywords: list[str]) 
     out.found = len(res.docs);
     known = known_live_documents(src);
     for d in res.docs {
-        if d["id"] in known or d["url"] in known {
+        # node ids are per watch: two watches can hold the same publication
+        nid = scope + "-" + d["id"];
+        if nid in known or d["id"] in known or d["url"] in known {
             continue;
         }
-        known.add(d["id"]);
+        known.add(nid);
         known.add(d["url"]);
         out.docs.append(
             SourceDocument(
-                id=d["id"],
+                id=nid,
                 kind=d["kind"],
                 ref=d["ref"],
                 title=d["title"],
@@ -310,7 +549,7 @@ walker:priv SourceSweep {
         mode: str = "replay",
         run_id: str = "",
         topic_id: str = "",
-        keywords: list[str] = [],
+        profile: dict[str, any] = {},
         read: list[DocBrief] = [],
         refs: list[str] = [],
         urls: list[str] = [],
@@ -338,7 +577,7 @@ walker:priv SourceSweep {
 
     can at_topic with Topic entry {
         self.topic_id = here.id;
-        self.keywords = list(here.keywords);
+        self.profile = profile_of(here);
         visit [here->:MonitoredBy:->];
     }
 
@@ -352,7 +591,7 @@ walker:priv SourceSweep {
         );
         if self.mode == "live" {
             try {
-                rep = fetch_new_documents(here, self.as_of, self.keywords);
+                rep = fetch_new_documents(here, self.as_of, self.profile);
                 for d in rep.docs {
                     here +>:Published:+> d;
                 }
@@ -414,7 +653,8 @@ walker:priv SourceSweep {
     }
 }
 
-"""One monitoring pass over every user's watched topics."""
+"""One monitoring pass over the watched topics: in replay mode the demo watch, in live
+mode every active watch."""
 walker:priv HorizonScan {
     has trigger: str = "manual",
         as_of: str = "",
@@ -429,6 +669,7 @@ walker:priv HorizonScan {
         raised: list[str] = [],
         analyzed_by: str = "",
         seen: list[str] = [],
+        delivered: int = 0,
         person: str = "",
         plan: str = "",
         plan_deadline: str = "",
@@ -473,12 +714,13 @@ walker:priv HorizonScan {
 
     can at_user with User entry {
         if here.id in self.seen {
-            # second arrival: the walker came back over Notifies to deliver the alert
+            # a later arrival: the walker came back over Notifies to deliver an alert
+            self.delivered += 1;
             self.announce(
                 here,
                 "deliver",
-                "Delivered " + str(len(self.raised)) + " alert(s) to " + here.name,
-                self.raised[-1] if self.raised else "",
+                "Delivered alert " + str(self.delivered) + " of " + str(len(self.raised)) + " to " + here.name,
+                self.raised[self.delivered - 1] if len(self.raised) >= self.delivered else "",
                 "Notifies"
             );
             return;
@@ -489,7 +731,7 @@ walker:priv HorizonScan {
         self.plan_deadline = here.plan_deadline;
         self.user_id = here.id;
         self.announce(here, "enter", "Reading " + here.name + "'s plan: " + here.plan[:90] + "...", "root", "HasUser");
-        visit [here->:Watches:->];
+        visit [t for t in [here->:Watches:->][?:Topic] if scans_topic(t, self.mode)];
     }
 
     can at_topic with Topic entry {
@@ -517,6 +759,21 @@ walker:priv HorizonScan {
             self.user_id,
             "Watches"
         );
+        signals = text_signals(sweep.read, topic_terms(here), list(here.threat_terms));
+        if self.mode == "live" {
+            self.announce(
+                here,
+                "analyze",
+                (
+                    "Text rules: " + str(len(signals)) + " publication(s) name the topic with a threat phrase - top: "
+                    + signal_line(signals[0])[:150]
+                    if signals
+                    else "Text rules: no publication about the topic contains a threat phrase"
+                ),
+                self.user_id,
+                "Watches"
+            );
+        }
         if self.use_llm and llm_ready() {
             self.announce(here, "analyze", "Asking the model what this means for " + self.person.split(" - ")[0] + "'s plan (by llm)", self.user_id, "Watches");
         }
@@ -530,7 +787,9 @@ walker:priv HorizonScan {
             self.as_of,
             delta,
             sweep.read,
-            self.use_llm
+            self.use_llm,
+            here.description or here.title,
+            signals
         );
         self.analyzed_by = author if not self.analyzed_by or author == "llm" else self.analyzed_by;
         level = risk_name(assessment.risk);
@@ -541,7 +800,9 @@ walker:priv HorizonScan {
             self.announce(here, "clear", "No threat to the plan as of " + self.as_of + " (" + author + ")", self.user_id, "Watches");
             return;
         }
-        fingerprint = ("live:" if self.mode == "live" else "") + here.id + ":" + level + ":" + (delta.current_ref or "-");
+        # same evidence -> same alert: the budget line, else the strongest rule signal
+        evidence_key = delta.current_ref or (signals[0].ref if signals else "-");
+        fingerprint = ("live:" if self.mode == "live" else "") + here.id + ":" + level + ":" + evidence_key;
         existing = [a for a in topic_alerts(here) if a.fingerprint == fingerprint];
         if existing {
             alert = existing[0];
@@ -603,7 +864,11 @@ walker:priv HorizonScan {
                 here.headline,
                 here.summary,
                 self.as_of,
-                self.use_llm
+                self.use_llm,
+                topic.kind,
+                topic.sector,
+                topic.origin,
+                topic.description or topic.title
             );
             self.announce(here, "analyze", "Planning actionable next steps (" + author + ")", topic.id, "Raised");
             for (i, d) in enumerate(drafts) {
