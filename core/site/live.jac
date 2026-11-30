@@ -4,7 +4,9 @@ glob NL: str = chr(10),
      _seq: list[int] = [0],
      _started: list[bool] = [False],
      _listeners: list[any] = [],
-     _status: list[str] = ["connecting"];
+     _status: list[str] = ["connecting"],
+     _scan_log: list[any] = [],
+     SCAN_KINDS: list[str] = ["scan_started", "step", "scan_done", "scan_failed"];
 
 def:pub live_status -> str {
     return _status[0];
@@ -20,10 +22,31 @@ def:pub on_live(handler: any) -> any {
     };
 }
 
+"""Events of the latest scan (scan_started onward), kept for the life of the tab so a
+screen that was closed mid-scan can rebuild the walk when it opens again."""
+def:pub scan_log -> list[any] {
+    return list(_scan_log);
+}
+
+"""Forget the buffered scan (the person changed mode or reset the screen)."""
+def:pub clear_scan_log {
+    _scan_log.clear();
+}
+
+def _remember(evt: any) {
+    if evt.kind == "scan_started" {
+        _scan_log.clear();
+        _scan_log.append(evt);
+    } elif evt.kind in SCAN_KINDS and _scan_log {
+        _scan_log.append(evt);
+    }
+}
+
 def _dispatch(evt: any) {
     if evt.seq and evt.seq > _seq[0] {
         _seq[0] = evt.seq;
     }
+    _remember(evt);
     for fn in list(_listeners) {
         try {
             fn.call(None, evt);
