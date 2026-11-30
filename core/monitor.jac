@@ -65,6 +65,7 @@ so a person can follow it, and every open screen animates the walker as it moves
 glob log: any = logging.getLogger("clearhorizon.monitor"),
      _scan_lock: any = threading.Lock(),
      _running: list[str] = [""],
+     _running_mode: list[str] = [""],
      SCHEDULE_SECONDS: int = 21600,
      MODES: list[str] = ["replay", "live"],
      LIVE_READ_LIMIT: int = 8;
@@ -432,6 +433,11 @@ def draft_watch_for(request: str, use_llm: bool) -> tuple[WatchDraft, str] {
 
 def scan_running -> str {
     return _running[0];
+}
+
+"""The mode (replay | live) of the scan in progress, or '' when idle."""
+def scan_running_mode -> str {
+    return _running_mode[0];
 }
 
 """Drop every document a live adapter fetched, so the next live scan pulls them fresh."""
@@ -930,6 +936,7 @@ def run_scan(trigger: str, as_of: str, pace: float, use_llm: bool = True, mode: 
     }
     try {
         _running[0] = trigger;
+        _running_mode[0] = scan_mode(mode);
         ensure_seed();
         w = commons() spawn HorizonScan(
             trigger=trigger,
@@ -945,6 +952,7 @@ def run_scan(trigger: str, as_of: str, pace: float, use_llm: bool = True, mode: 
         return "";
     } finally {
         _running[0] = "";
+        _running_mode[0] = "";
         _scan_lock.release();
     }
 }

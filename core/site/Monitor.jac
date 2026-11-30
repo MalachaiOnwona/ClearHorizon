@@ -9,9 +9,12 @@ import from core.api {
     start_scan,
     reset_demo
 }
-import from core.site.live { on_live }
+import from core.site.live { on_live, scan_log, clear_scan_log }
 import from core.site.WalkerGraph { WalkerGraph }
 import from core.site.AlertCard { AlertCard }
+
+"""The person's Monitor choices, kept outside the component so they survive switching tabs."""
+glob PREFS: dict[str, any] = {"mode": "replay", "as_of": "2024-09-05", "pace": 0.7, "use_llm": True};
 
 glob PHASE_ICON: dict[str, str] = {
          "enter": "→",
@@ -63,10 +66,10 @@ def:pub Monitor -> JsxElement {
         feed: list[any] = [],
         running: bool = False,
         watching: str = "",
-        as_of: str = "2024-09-05",
-        pace: float = 0.7,
-        use_llm: bool = True,
-        mode: str = "replay",
+        as_of: str = PREFS["as_of"],
+        pace: float = PREFS["pace"],
+        use_llm: bool = PREFS["use_llm"],
+        mode: str = PREFS["mode"],
         error: str = "";
 
     async def reload(want: str = "") {
@@ -78,15 +81,31 @@ def:pub Monitor -> JsxElement {
             if fresh.running and not running {
                 running = True;
                 watching = fresh.running;
+                if fresh.running_mode and fresh.running_mode != fresh.mode {
+                    # A scan in the other mode is under way: show that one.
+                    mode = fresh.running_mode;
+                    await reload(fresh.running_mode);
+                }
             }
         } except Exception as e {
             error = "Cannot reach the ClearHorizon server.";
         }
     }
 
-    def on_event(evt: any) {
+    """Apply one live event. `replaying` = rebuilding the walk from the tab's buffer on
+    open, where the server refresh is left to the mount."""
+    def on_event(evt: any, replaying: bool = False) {
         kind = evt.kind;
         if kind == "scan_started" {
+            scan_mode: str = evt.data.mode or "replay";
+            switched = scan_mode != mode;
+            mode = scan_mode;
+            if scan_mode == "replay" and evt.data.as_of {
+                as_of = evt.data.as_of;
+            }
+            if switched and not replaying {
+                reload(scan_mode);
+            }
             running = True;
             watching = evt.data.trigger;
             current = "root";
@@ -117,7 +136,9 @@ def:pub Monitor -> JsxElement {
             running = False;
             watching = "";
             feed = [{"id": "d" + str(evt.seq), "icon": "■", "phase": "done", "message": "Scan finished: " + str(evt.data.steps) + " steps, " + str(len(evt.data.alerts)) + " alert(s)" + ((" · " + str(evt.data.fetched) + " new live document(s)" + ((" · " + str(len(evt.data.errors)) + " channel(s) unavailable") if evt.data.errors else "")) if evt.data.mode == "live" else ""), "type": "root"}] + feed;
-            reload();
+            if not replaying {
+                reload();
+            }
         } elif kind == "scan_failed" {
             running = False;
             error = "Scan failed: " + evt.data.error;
@@ -135,6 +156,10 @@ def:pub Monitor -> JsxElement {
     );
 
     async can with entry {
+        # Rebuild the latest walk this tab saw (it may have run while another tab was open).
+        for evt in scan_log() {
+            on_event(evt, True);
+        }
         await reload();
     }
 
@@ -157,6 +182,7 @@ def:pub Monitor -> JsxElement {
         if running or m == mode {
             return;
         }
+        clear_scan_log();
         mode = m;
         current = "";
         visited = [];
@@ -171,6 +197,7 @@ def:pub Monitor -> JsxElement {
             return;
         }
         await reset_demo(mode);
+        clear_scan_log();
         current = "";
         visited = [];
         skipped = [];
@@ -178,6 +205,11 @@ def:pub Monitor -> JsxElement {
         feed = [];
         await reload();
     }
+
+    PREFS["mode"] = mode;
+    PREFS["as_of"] = as_of;
+    PREFS["pace"] = pace;
+    PREFS["use_llm"] = use_llm;
 
     latest: AlertView | None = snap.alerts[0] if snap and snap.alerts else None;
     topics = snap.topics if snap else [];
