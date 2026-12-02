@@ -12,9 +12,10 @@ import from core.api {
     save_person
 }
 import from core.site.live { on_live }
+import from core.site.plain { LevelBadge, ago, kind_name, nice_date }
 
-"""The setup screen: say what to watch, review the profile ClearHorizon drafts from it
-(by llm, or by the offline concept rules), save it, and keep the person's plan current."""
+"""The setup screen: say what to track, review what ClearHorizon drafts from it (by AI, or
+by the built-in topic rules), save it, and keep the person's situation current."""
 glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program", "regulation"],
      EXAMPLES: list[str] = [
          "I am interested in Beca Generación del Bicentenario 2026",
@@ -24,23 +25,6 @@ glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program
 
 def split_list(text: str) -> list[str] {
     return [x.strip() for x in text.split(",") if x.strip()];
-}
-
-def ago(ts: float) -> str {
-    if ts <= 0 {
-        return "never";
-    }
-    s = int(Date.now() / 1000 - ts);
-    if s < 60 {
-        return "just now";
-    }
-    if s < 3600 {
-        return str(int(s / 60)) + " min ago";
-    }
-    if s < 86400 {
-        return str(int(s / 3600)) + " h ago";
-    }
-    return str(int(s / 86400)) + " d ago";
 }
 
 def Field(label: str, hint: str, children: any) -> JsxElement {
@@ -69,6 +53,7 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
         budget_line: str = watch.budget_line,
         watch_year: str = str(watch.watch_year or ""),
         expected_open: str = watch.expected_open,
+        show_search: bool = not watch.keywords and not watch.gazette_query,
         saving: bool = False,
         error: str = "";
 
@@ -81,11 +66,12 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
 
     async def submit {
         if not title.strip() {
-            error = "Give the watch a title.";
+            error = "Give it a name first.";
             return;
         }
         if not split_list(keywords) and not gazette_query.strip() {
-            error = "Add at least one keyword or a gazette query: that is what the sources are searched for.";
+            error = "Add at least one word to search for (or an El Peruano search term) under \"Where and what we search\".";
+            show_search = True;
             return;
         }
         saving = True;
@@ -111,94 +97,110 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
         );
         saving = False;
         if not saved.id {
-            error = "The server could not save the watch.";
+            error = "Something went wrong and it wasn't saved. Please try again.";
             return;
         }
         on_done.call(None, saved.id);
     }
 
-    <section className="panel watch-form">
-        <div className="panel-head">
-            <h2>{"Edit watch" if watch.id else "Review the new watch"}</h2>
-            {if drafted_by and not watch.id {
-                <span className={"by-chip by-" + drafted_by}>{"drafted by llm" if drafted_by == "llm" else ("drafted by rules" if drafted_by == "rules" else "by hand")}</span>
-            }}
-        </div>
-        {if notes {
-            <p className="form-note">{notes}</p>
+    <section className="card watch-form" aria-labelledby="wf-title">
+        <h2 id="wf-title">{("Edit: " + watch.title) if watch.id else "Check the details"}</h2>
+        {if not watch.id {
+            <p className="lead small">
+                {(
+                    "AI filled this in from what you wrote. "
+                    if drafted_by == "llm"
+                    else ("We filled this in from what you wrote using our built-in topic list. " if drafted_by == "rules" else "")
+                )}
+                Look it over, fix anything that's wrong, then save. Nothing is tracked until you save.
+            </p>
         }}
+        {if notes {
+            <div className="notice">{notes}</div>
+        }}
+
+        <h3 className="form-section">The basics</h3>
         <div className="form-grid">
-            <Field label="Title" hint="">
-                <input value={title} onChange={lambda (e: ChangeEvent) { title = e.target.value; }}/>
+            <Field label="Name" hint="How it appears in your alerts.">
+                <input value={title} placeholder="e.g. My Beca 18 scholarship" onChange={lambda (e: ChangeEvent) { title = e.target.value; }}/>
             </Field>
-            <Field label="Kind" hint="Shapes the offline next steps.">
+            <Field label="What kind of thing is it?" hint="Helps us suggest the right next steps.">
                 <select value={kind} onChange={lambda (e: ChangeEvent) { kind = e.target.value; }}>
                     {for k in KINDS {
-                        <option key={k} value={k}>{k}</option>
+                        <option key={k} value={k}>{kind_name(k)}</option>
                     }}
                 </select>
             </Field>
-            <Field label="What you asked to watch" hint="Given to the model as your concern.">
+            <Field label="In your own words" hint="What you're worried about. Used to judge whether a document matters to you.">
                 <textarea rows={2} value={description} onChange={lambda (e: ChangeEvent) { description = e.target.value; }}></textarea>
             </Field>
-            <Field label="Program, law or budget line" hint="Official name, as the government writes it.">
+            <Field label="Official name" hint="As the government writes it, e.g. the program, law or budget item.">
                 <input value={program} onChange={lambda (e: ChangeEvent) { program = e.target.value; }}/>
             </Field>
-            <Field label="Responsible agency" hint="Named in the next steps (information requests, complaints).">
+            <Field label="Government office in charge" hint="e.g. PRONABEC or MINEDU. Named in your next steps.">
                 <input value={agency} onChange={lambda (e: ChangeEvent) { agency = e.target.value; }}/>
             </Field>
-            <Field label="Key date" hint="When the call opens or your plan needs it (YYYY-MM-DD). Alerts count the days of warning to it.">
-                <input value={expected_open} placeholder="2026-03-15" onChange={lambda (e: ChangeEvent) { expected_open = e.target.value; }}/>
+            <Field label="Key date" hint="When it opens or when you need it. Alerts tell you how many days of warning you have.">
+                <input type="date" value={expected_open} onChange={lambda (e: ChangeEvent) { expected_open = e.target.value; }}/>
             </Field>
-            <Field label="Fiscal year" hint="The budget year your plan depends on.">
-                <input value={watch_year} inputMode="numeric" onChange={lambda (e: ChangeEvent) { watch_year = e.target.value; }}/>
+            <Field label="Budget year" hint="The year whose government budget this depends on.">
+                <input value={watch_year} inputMode="numeric" placeholder="e.g. 2026" onChange={lambda (e: ChangeEvent) { watch_year = e.target.value; }}/>
             </Field>
         </div>
 
-        <h3 className="form-section">Where and what to search</h3>
-        <div className="form-grid">
-            <Field label="Keywords (searched)" hint="Comma-separated, in Spanish, as official titles write them. Each one is searched in Congreso and gob.pe.">
-                <input value={keywords} onChange={lambda (e: ChangeEvent) { keywords = e.target.value; }}/>
-            </Field>
-            <Field label="El Peruano query" hint="One precise term for the gazette's full-text search, usually an acronym.">
-                <input value={gazette_query} onChange={lambda (e: ChangeEvent) { gazette_query = e.target.value; }}/>
-            </Field>
-            <Field label="Also relevant if it mentions" hint="Broader words that make a publication count, without being searched.">
-                <input value={also_match} onChange={lambda (e: ChangeEvent) { also_match = e.target.value; }}/>
-            </Field>
-            <Field label="gob.pe institutions" hint="Their legal norms pages are read. Click to add:">
-                <input value={institutions} onChange={lambda (e: ChangeEvent) { institutions = e.target.value; }}/>
-            </Field>
-        </div>
-        <div className="slug-chips">
-            {for line in slugs {
-                <button
-                    key={line}
-                    className={"chip small" + (" is-on" if line.split(":")[0] in split_list(institutions) else "")}
-                    title={line}
-                    onClick={lambda { add_slug(line.split(":")[0]); }}
-                >
-                    {line.split(":")[0]}
-                </button>
-            }}
-        </div>
-        <div className="form-grid">
-            <Field label="Sector (El Peruano issuer)" hint="e.g. educacion, salud, trabajo y promocion del empleo. Budget norms from this sector count.">
-                <input value={sector} onChange={lambda (e: ChangeEvent) { sector = e.target.value; }}/>
-            </Field>
-            <Field label="Threat phrases" hint="Extra phrases that raise a WARNING when a publication about the topic contains them (the built-in list covers suspende, deroga, recorte, sin financiamiento...).">
-                <input value={threat_terms} onChange={lambda (e: ChangeEvent) { threat_terms = e.target.value; }}/>
-            </Field>
-            <Field label="Budget line" hint="The line whose funding matters, if any.">
-                <input value={budget_line} onChange={lambda (e: ChangeEvent) { budget_line = e.target.value; }}/>
-            </Field>
-        </div>
+        <details
+            className="more"
+            open={show_search}
+            onToggle={lambda (e: any) { show_search = e.target.open; }}
+        >
+            <summary>Where and what we search <span className="muted">(already filled in for you; change only if you know better)</span></summary>
+            <div className="form-grid">
+                <Field label="Words to search for" hint="Separate with commas. In Spanish, the way official titles write them.">
+                    <input value={keywords} onChange={lambda (e: ChangeEvent) { keywords = e.target.value; }}/>
+                </Field>
+                <Field label="Search term for El Peruano" hint="One precise term for the official gazette, often an abbreviation.">
+                    <input value={gazette_query} onChange={lambda (e: ChangeEvent) { gazette_query = e.target.value; }}/>
+                </Field>
+                <Field label="Also counts if a document mentions" hint="Broader words, separated by commas. Used to recognise relevant documents, not searched.">
+                    <input value={also_match} onChange={lambda (e: ChangeEvent) { also_match = e.target.value; }}/>
+                </Field>
+                <Field label="Government websites to read (gob.pe)" hint="Separate with commas, or tap a name below to add it.">
+                    <input value={institutions} onChange={lambda (e: ChangeEvent) { institutions = e.target.value; }}/>
+                </Field>
+            </div>
+            <div className="pick-chips">
+                {for line in slugs {
+                    <button
+                        key={line}
+                        className={"pick-chip" + (" is-on" if line.split(":")[0] in split_list(institutions) else "")}
+                        title={line}
+                        onClick={lambda { add_slug(line.split(":")[0]); }}
+                    >
+                        {("✓ " if line.split(":")[0] in split_list(institutions) else "+ ") + line.split(":")[0]}
+                    </button>
+                }}
+            </div>
+            <div className="form-grid">
+                <Field label="Government sector" hint="As El Peruano names the issuer, e.g. educacion, salud. Budget rules from this sector count.">
+                    <input value={sector} onChange={lambda (e: ChangeEvent) { sector = e.target.value; }}/>
+                </Field>
+                <Field label="Extra warning words" hint="Raise an alert when these appear next to your topic. Common ones (suspende, deroga, recorte, sin financiamiento…) are already included.">
+                    <input value={threat_terms} onChange={lambda (e: ChangeEvent) { threat_terms = e.target.value; }}/>
+                </Field>
+                <Field label="Budget item" hint="The specific budget line that pays for it, if you know it.">
+                    <input value={budget_line} onChange={lambda (e: ChangeEvent) { budget_line = e.target.value; }}/>
+                </Field>
+            </div>
+        </details>
+
         {if error {
-            <div className="error-line">{error}</div>
+            <div className="notice notice-error" role="alert">{error}</div>
         }}
-        <div className="form-actions">
-            <button className="btn ghost" onClick={lambda { on_done.call(None, ""); }} disabled={saving}>Cancel</button>
-            <button className="btn primary" onClick={submit} disabled={saving}>{"Saving…" if saving else ("Save changes" if watch.id else "Save and start watching")}</button>
+        <div className="actions">
+            <button className="btn btn-quiet" onClick={lambda { on_done.call(None, ""); }} disabled={saving}>Cancel</button>
+            <button className="btn btn-primary" onClick={submit} disabled={saving}>
+                {"Saving…" if saving else ("Save changes" if watch.id else "Save and start tracking")}
+            </button>
         </div>
     </section>
 }
@@ -216,28 +218,28 @@ def PersonForm(person: PersonView, on_saved: any) -> JsxElement {
         on_saved.call(None);
     }
 
-    <section className="panel person-form">
-        <div className="panel-head">
-            <h2>My plan</h2>
-            {if saved {
-                <span className="muted">saved</span>
-            }}
+    <section className="card person-form" aria-labelledby="pf-title">
+        <h2 id="pf-title">About you</h2>
+        <p className="muted">We read every document with your situation in mind, so alerts explain what it means for you.</p>
+        <div className="form-grid">
+            <Field label="Your name" hint="">
+                <input value={name} onChange={lambda (e: ChangeEvent) { name = e.target.value; saved = False; }}/>
+            </Field>
+            <Field label="Your plan's deadline" hint="When everything needs to be in place.">
+                <input type="date" value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
+            </Field>
+            <Field label="A little about you" hint="e.g. student in Lima, teacher in Cusco, caring for a grandparent.">
+                <textarea rows={2} value={profile} onChange={lambda (e: ChangeEvent) { profile = e.target.value; saved = False; }}></textarea>
+            </Field>
+            <Field label="Your plan" hint="What you're trying to achieve and what it depends on.">
+                <textarea rows={3} value={plan} onChange={lambda (e: ChangeEvent) { plan = e.target.value; saved = False; }}></textarea>
+            </Field>
         </div>
-        <p className="muted small-text">Every alert is judged against this plan.</p>
-        <Field label="Name" hint="">
-            <input value={name} onChange={lambda (e: ChangeEvent) { name = e.target.value; saved = False; }}/>
-        </Field>
-        <Field label="About you" hint="">
-            <textarea rows={2} value={profile} onChange={lambda (e: ChangeEvent) { profile = e.target.value; saved = False; }}></textarea>
-        </Field>
-        <Field label="Your plan" hint="What you are trying to achieve and what it depends on.">
-            <textarea rows={4} value={plan} onChange={lambda (e: ChangeEvent) { plan = e.target.value; saved = False; }}></textarea>
-        </Field>
-        <Field label="Plan deadline" hint="YYYY-MM-DD">
-            <input value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
-        </Field>
-        <div className="form-actions">
-            <button className="btn primary" onClick={submit}>Save plan</button>
+        <div className="actions">
+            {if saved {
+                <span className="saved-note" role="status">✓ Saved</span>
+            }}
+            <button className="btn btn-primary" onClick={submit}>Save</button>
         </div>
     </section>
 }
@@ -253,7 +255,7 @@ def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
     }
 
     async def remove {
-        if not window.confirm("Delete \"" + w.title + "\" with its documents and alerts?") {
+        if not window.confirm("Stop tracking \"" + w.title + "\" and delete its documents and alerts?") {
             return;
         }
         busy = True;
@@ -262,45 +264,58 @@ def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
         on_change.call(None);
     }
 
-    reads = ["El Peruano" + (" (" + w.gazette_query + ")" if w.gazette_query else "")] + ["gob.pe/" + i for i in w.institutions] + ["Congreso"];
-    <article className={"panel watch-card" + ("" if w.active else " is-paused")}>
-        <header className="watch-head">
-            <span className={"status-chip st-" + (w.status or "unscanned")}>{(w.status or "unscanned").upper()}</span>
-            <span className="kind-tag">{w.kind}</span>
+    reads = ["El Peruano" + (" (searching \"" + w.gazette_query + "\")" if w.gazette_query else "")] + ["gob.pe/" + i for i in w.institutions] + ["Congress bills"];
+    <article className={"card tracked-card" + ("" if w.active else " is-paused")}>
+        <header className="tracked-head">
+            <LevelBadge status={w.status}/>
+            <span className="tag">{kind_name(w.kind)}</span>
             {if w.origin == "seed" {
-                <span className="kind-tag demo">demo · replay set</span>
+                <span className="tag tag-example" title="Used by the 2024 example. It can be paused but not deleted.">Example</span>
             }}
             {if not w.active {
-                <span className="kind-tag paused">paused</span>
+                <span className="tag tag-paused">Paused</span>
             }}
         </header>
-        <h3 className="watch-title">{w.title}</h3>
+        <h3 className="tracked-name">{w.title}</h3>
         {if w.description {
-            <p className="watch-desc">“{w.description}”</p>
+            <p className="tracked-quote">“{w.description}”</p>
         }}
-        <dl className="kv">
-            <dt>Agency</dt>
-            <dd>{w.agency or "—"}</dd>
-            <dt>Searches for</dt>
-            <dd>
-                <span className="tag-row">
-                    {for k in w.keywords {
-                        <span key={"k-" + k} className="tag">{k}</span>
-                    }}
-                </span>
-            </dd>
-            <dt>Reads</dt>
-            <dd>{", ".join(reads)}</dd>
-            <dt>Key date</dt>
-            <dd>{(w.expected_open or "not set") + " · FY" + str(w.watch_year)}</dd>
-            <dt>Activity</dt>
-            <dd>{str(w.live_documents) + " live document(s) · " + str(w.alerts) + " alert(s) · scanned " + ago(w.last_scanned)}</dd>
+        <dl className="facts">
+            <div>
+                <dt>Office in charge</dt>
+                <dd>{w.agency or "Not set"}</dd>
+            </div>
+            <div>
+                <dt>Key date</dt>
+                <dd>{(nice_date(w.expected_open) if w.expected_open else "Not set") + (" · budget year " + str(w.watch_year) if w.watch_year else "")}</dd>
+            </div>
+            <div className="wide">
+                <dt>We search for</dt>
+                <dd>
+                    <span className="word-list">
+                        {for k in w.keywords {
+                            <span key={"k-" + k} className="word">{k}</span>
+                        }}
+                    </span>
+                </dd>
+            </div>
+            <div className="wide">
+                <dt>We read</dt>
+                <dd>{", ".join(reads)}</dd>
+            </div>
+            <div className="wide">
+                <dt>So far</dt>
+                <dd>
+                    {str(w.live_documents) + " document(s) found · " + str(w.alerts) + " alert(s) · last checked " + ago(w.last_scanned)}
+                    {"" if w.active else " · not being checked while paused"}
+                </dd>
+            </div>
         </dl>
-        <div className="form-actions">
-            <button className="btn ghost" onClick={lambda { on_edit.call(None, w); }} disabled={busy}>Edit</button>
-            <button className="btn ghost" onClick={toggle} disabled={busy}>{"Pause" if w.active else "Resume"}</button>
+        <div className="actions start">
+            <button className="btn btn-quiet" onClick={lambda { on_edit.call(None, w); }} disabled={busy}>Edit</button>
+            <button className="btn btn-quiet" onClick={toggle} disabled={busy}>{"Pause tracking" if w.active else "Resume tracking"}</button>
             {if w.origin != "seed" {
-                <button className="btn ghost danger" onClick={remove} disabled={busy}>Delete</button>
+                <button className="btn btn-quiet btn-danger" onClick={remove} disabled={busy}>Delete</button>
             }}
         </div>
     </article>
@@ -324,7 +339,7 @@ def:pub WatchesPage -> JsxElement {
             view = await watches(int(Date.now()));
             loads = loads + 1;
         } except Exception {
-            error = "Cannot reach the ClearHorizon server.";
+            error = "We can't reach the ClearHorizon server right now. Check that it's running, then reload the page.";
         }
     }
 
@@ -356,7 +371,7 @@ def:pub WatchesPage -> JsxElement {
         res = await draft_watch_from_text(request, use_llm);
         drafting = False;
         if not res.watch.title and not res.watch.keywords {
-            error = res.notes or "Could not draft a watch from that.";
+            error = res.notes or "We couldn't work out what to track from that. Try naming the program or law, or fill it in yourself.";
             return;
         }
         editing = res.watch;
@@ -378,90 +393,115 @@ def:pub WatchesPage -> JsxElement {
         edit_notes = "";
         edit_key = edit_key + 1;
         flash = "";
+        window.scrollTo({"top": 0, "behavior": "smooth"});
     }
 
     async def done(saved_id: str) {
         was_new = editing is not None and not editing.id;
         editing = None;
         if saved_id {
-            flash = "Watch saved. Run a live scan from the Monitor page to fetch its sources now; the autonomous monitor also picks it up every six hours." if was_new else "Watch updated.";
+            flash = "Saved! We'll include it in the next automatic check, or you can check right away from the overview." if was_new else "Your changes are saved.";
             request = "";
         }
         await reload();
     }
 
     slugs: list[str] = view.institutions if view else [];
-    <div className="watches-page">
-        <div className="page-head">
-            <h1>Your watches</h1>
-            <p className="muted">Say what you depend on. ClearHorizon works out where it is published (El Peruano, gob.pe, Congreso), watches it, and alerts you when something threatens your plan.</p>
+    items = view.watches if view else [];
+    <div className="page tracking">
+        <div className="page-intro">
+            <h1>What I'm tracking</h1>
+            <p className="lead">
+                Tell us what you depend on. We find where the government publishes news about it, keep checking, and
+                alert you if something could put it at risk.
+            </p>
         </div>
-        <div className="watches-grid">
-            <div className="watches-col">
-                <section className="panel new-watch">
-                    <div className="panel-head">
-                        <h2>New watch</h2>
-                    </div>
-                    <textarea
-                        className="ask"
-                        rows={2}
-                        placeholder="e.g. I am interested in Beca Generación del Bicentenario 2026"
-                        value={request}
-                        onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
-                    ></textarea>
-                    <div className="chips">
-                        {for ex in EXAMPLES {
-                            <button key={ex} className="chip small" onClick={lambda { request = ex; }}>{ex}</button>
-                        }}
-                    </div>
-                    <div className="control-row">
-                        <label className="toggle">
-                            <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
-                            <span>draft by llm {"(" + view.model + ")" if view and view.llm else "(no key: keyword rules)"}</span>
-                        </label>
-                        <span className="spacer"></span>
-                        <button className="btn ghost" onClick={by_hand}>Fill in by hand</button>
-                        <button className="btn primary" onClick={draft} disabled={drafting or not request.strip()}>{"Drafting…" if drafting else "Draft the watch"}</button>
-                    </div>
-                    {if error {
-                        <div className="error-line">{error}</div>
-                    }}
-                    {if flash {
-                        <div className="flash-line">{flash}{" "}<Link to="/">Go to Monitor →</Link></div>
-                    }}
-                </section>
 
-                {if editing {
-                    <WatchForm
-                        key={"wf-" + str(edit_key)}
-                        watch={editing}
-                        drafted_by={edit_author}
-                        notes={edit_notes}
-                        slugs={slugs}
-                        on_done={done}
-                    />
+        {if not editing {
+            <section className="card ask-card" aria-labelledby="ask-title">
+                <h2 id="ask-title"><label htmlFor="ask">What do you want to keep an eye on?</label></h2>
+                <p className="muted">Write it the way you'd say it. Name the program, law or benefit if you know it.</p>
+                <textarea
+                    id="ask"
+                    className="ask"
+                    rows={3}
+                    placeholder="e.g. My daughter is applying for Beca 18 next year"
+                    value={request}
+                    onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
+                ></textarea>
+                <div className="suggestions">
+                    <span className="muted">Or try:</span>
+                    {for ex in EXAMPLES {
+                        <button key={ex} className="suggestion" onClick={lambda { request = ex; }}>{ex}</button>
+                    }}
+                </div>
+                <label className="option">
+                    <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
+                    <span>
+                        <strong>Let AI set it up</strong>
+                        <span className="option-hint">
+                            {(
+                                "Best for unusual topics. Without it we use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                                if view and view.llm
+                                else "AI isn't set up on this server, so we'll use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                            )}
+                        </span>
+                    </span>
+                </label>
+                <div className="actions">
+                    <button className="btn btn-quiet" onClick={by_hand}>I'll fill it in myself</button>
+                    <button className="btn btn-primary" onClick={draft} disabled={drafting or not request.strip()}>
+                        {"Setting it up…" if drafting else "Set it up for me"}
+                    </button>
+                </div>
+                <p className="muted small">You'll see and can change all the details before anything is saved.</p>
+                {if error {
+                    <div className="notice notice-error" role="alert">{error}</div>
                 }}
+            </section>
+        }}
 
-                {if view {
-                    for w in view.watches {
-                        <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
-                    }
-                }}
+        {if flash {
+            <div className="notice notice-good" role="status">
+                {flash}{" "}<Link to="/">Go to the overview →</Link>
             </div>
-            <aside className="side">
-                {if view {
-                    <PersonForm key={"pf-" + str(loads > 0)} person={view.person} on_saved={reload}/>
-                }}
-                <section className="panel how">
-                    <h2>What needs a model</h2>
-                    <ul className="how-list">
-                        <li><strong>Drafting a watch</strong> from free text: by llm, or offline by a small catalog of concepts (scholarship, teachers, salaries, pensions, health…). Either way you review it.</li>
-                        <li><strong>Fetching</strong>, de-duplication and the six-hour schedule: plain code.</li>
-                        <li><strong>Alerts</strong>: budget figures and threat phrases (suspende, deroga, recorte, sin financiamiento…) are rules; the model, when on, confirms or dismisses them and explains the impact on your plan.</li>
-                        <li><strong>Next steps</strong>: a vetted Peru template (Ley 27806 request, the right Congress committee, Defensoría), or written by the model.</li>
-                    </ul>
-                </section>
-            </aside>
+        }}
+
+        {if editing {
+            <WatchForm
+                key={"wf-" + str(edit_key)}
+                watch={editing}
+                drafted_by={edit_author}
+                notes={edit_notes}
+                slugs={slugs}
+                on_done={done}
+            />
+        }}
+
+        <div className="section-head">
+            <h2>{("You're tracking " + str(len(items)) + (" thing" if len(items) == 1 else " things")) if items else "Nothing tracked yet"}</h2>
         </div>
+        {if view and not items {
+            <p className="muted">Add your first one above. It takes a minute.</p>
+        }}
+        <div className="tracked-grid">
+            {for w in items {
+                <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
+            }}
+        </div>
+
+        {if view {
+            <PersonForm key={"pf-" + str(loads > 0)} person={view.person} on_saved={reload}/>
+        }}
+
+        <details className="card how-decide">
+            <summary>How does ClearHorizon decide what's a threat?</summary>
+            <ul>
+                <li><strong>Setting up what you track:</strong> AI reads what you wrote, or we match it against a built-in list of common topics. Either way, you check it before it's saved.</li>
+                <li><strong>Collecting documents:</strong> plain, predictable code reads the official sources every few hours and skips anything already seen.</li>
+                <li><strong>Raising alerts:</strong> fixed rules look at budget figures and warning words (suspende, deroga, recorte, sin financiamiento…). When AI is on, it double-checks those matches to avoid false alarms and explains what they mean for you. AI can never lower a budget-cut alert.</li>
+                <li><strong>Next steps:</strong> a checked template for Peru (a public information request under Ley 27806, the right Congress committee, the Ombudsman's office), or steps tailored by AI.</li>
+            </ul>
+        </details>
     </div>
 }

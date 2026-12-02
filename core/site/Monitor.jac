@@ -12,47 +12,90 @@ import from core.api {
 import from core.site.live { on_live, scan_log, clear_scan_log }
 import from core.site.WalkerGraph { WalkerGraph }
 import from core.site.AlertCard { AlertCard }
+import from core.site.plain {
+    LevelBadge,
+    ModeSwitch,
+    ago,
+    time_until,
+    nice_date,
+    plain_text,
+    kind_name
+}
 
-"""The person's Monitor choices, kept outside the component so they survive switching tabs."""
+"""The person's Overview choices, kept outside the component so they survive switching tabs."""
 glob PREFS: dict[str, any] = {"mode": "replay", "as_of": "2024-09-05", "pace": 0.7, "use_llm": True};
 
-glob PHASE_ICON: dict[str, str] = {
-         "enter": "→",
-         "read": "▤",
-         "skip": "◌",
-         "analyze": "✦",
-         "create": "＋",
-         "clear": "✓",
-         "deliver": "✉"
-     };
-
-def hours_until(ts: float) -> str {
-    left = int(max(0.0, ts - Date.now() / 1000));
-    h = int(left / 3600);
-    m = int((left - h * 3600) / 60);
-    return str(h) + "h " + str(m) + "m";
+"""What one live step means, in plain words. The server's own message stays as the detail."""
+def step_title(phase: str, ntype: str, label: str, message: str) -> str {
+    if phase == "skip" {
+        return "Not published yet on that date: " + label;
+    }
+    if phase == "clear" {
+        return "No threat found in these sources";
+    }
+    if phase == "deliver" {
+        return "Alert sent to you";
+    }
+    if message.startswith("Budget diff") {
+        return "Compared this year's budget with last year's";
+    }
+    if message.startswith("Text rules") {
+        return "Looked for warning words (suspended, repealed, cut, no funding…)";
+    }
+    if message.startswith("Asking the model") {
+        return "Asked AI what this means for your plan";
+    }
+    if message.startswith("Planning") {
+        return "Prepared next steps you can take";
+    }
+    if message.startswith("Channel unavailable") {
+        return "Couldn't reach a source, skipped it";
+    }
+    if ntype == "root" {
+        return "Started the check";
+    }
+    if ntype == "user" {
+        return "Read your plan";
+    }
+    if ntype == "topic" {
+        return "Looking at: " + label;
+    }
+    if ntype == "source" {
+        return ("Searched " + label) if phase == "analyze" else ("Checking " + label);
+    }
+    if ntype == "document" {
+        return "Read: " + label;
+    }
+    if ntype == "alert" {
+        return "Raised an alert" if phase == "create" else "Alert already raised, updated it";
+    }
+    if ntype == "step" {
+        return "Suggested a next step";
+    }
+    return label or message;
 }
 
-def utc_hm(ts: float) -> str {
-    d = new(Date, ts * 1000);
-    return d.toISOString()[11:16] + " UTC";
+def step_tone(phase: str, ntype: str, message: str) -> str {
+    if phase == "skip" or message.startswith("Channel unavailable") {
+        return "dim";
+    }
+    if ntype == "alert" {
+        return "alert";
+    }
+    if phase == "clear" or phase == "deliver" {
+        return "good";
+    }
+    return "";
 }
 
-def ago(ts: float) -> str {
-    if ts <= 0 {
-        return "";
+def step_mark(tone: str) -> str {
+    if tone == "alert" {
+        return "!";
     }
-    s = int(Date.now() / 1000 - ts);
-    if s < 60 {
-        return "just now";
+    if tone == "dim" {
+        return "–";
     }
-    if s < 3600 {
-        return str(int(s / 60)) + " min ago";
-    }
-    if s < 86400 {
-        return str(int(s / 3600)) + " h ago";
-    }
-    return str(int(s / 86400)) + " d ago";
+    return "✓";
 }
 
 def:pub Monitor -> JsxElement {
@@ -88,7 +131,7 @@ def:pub Monitor -> JsxElement {
                 }
             }
         } except Exception as e {
-            error = "Cannot reach the ClearHorizon server.";
+            error = "We can't reach the ClearHorizon server right now. Check that it's running, then reload the page.";
         }
     }
 
@@ -112,7 +155,17 @@ def:pub Monitor -> JsxElement {
             visited = [];
             skipped = [];
             hot = [];
-            feed = [{"id": "s" + str(evt.seq), "icon": "◎", "phase": "start", "message": "Scan started (" + evt.data.trigger + ", " + (evt.data.mode or "replay") + ") as of " + evt.data.as_of + (" · model on" if evt.data.llm else " · rules only"), "type": "root"}];
+            feed = [
+                {
+                    "id": "s" + str(evt.seq),
+                    "title": ("Automatic check started" if evt.data.trigger == "schedule" else "Check started"),
+                    "detail": (
+                        ("Real updates" if scan_mode == "live" else "Example, as published by " + nice_date(evt.data.as_of))
+                        + (" · AI double-checks matches" if evt.data.llm else " · built-in rules")
+                    ),
+                    "tone": "start"
+                }
+            ];
         } elif kind == "step" {
             d = evt.data;
             n = d.node;
@@ -131,17 +184,46 @@ def:pub Monitor -> JsxElement {
             if d.parent {
                 hot = hot + [d.parent + ">" + n.id];
             }
-            feed = [{"id": "e" + str(evt.seq), "icon": PHASE_ICON[d.phase] if d.phase in PHASE_ICON else "·", "phase": d.phase, "message": d.message, "type": n.type}] + feed[:120];
+            msg: str = d.message or "";
+            tone = step_tone(d.phase, n.type, msg);
+            feed = [
+                {
+                    "id": "e" + str(evt.seq),
+                    "title": step_title(d.phase, n.type, n.label or "", msg),
+                    "detail": plain_text(msg),
+                    "tone": tone
+                }
+            ] + feed[:120];
         } elif kind == "scan_done" {
             running = False;
             watching = "";
-            feed = [{"id": "d" + str(evt.seq), "icon": "■", "phase": "done", "message": "Scan finished: " + str(evt.data.steps) + " steps, " + str(len(evt.data.alerts)) + " alert(s)" + ((" · " + str(evt.data.fetched) + " new live document(s)" + ((" · " + str(len(evt.data.errors)) + " channel(s) unavailable") if evt.data.errors else "")) if evt.data.mode == "live" else ""), "type": "root"}] + feed;
+            found = len(evt.data.alerts);
+            feed = [
+                {
+                    "id": "d" + str(evt.seq),
+                    "title": (
+                        "Finished: " + (str(found) + (" alert" if found == 1 else " alerts") + " raised" if found else "no threat found in these sources")
+                    ),
+                    "detail": (
+                        str(evt.data.steps) + " steps"
+                        + (
+                            (
+                                " · " + str(evt.data.fetched) + " new document(s) collected"
+                                + ((" · " + str(len(evt.data.errors)) + " source(s) couldn't be reached") if evt.data.errors and len(evt.data.errors) > 0 else "")
+                            )
+                            if evt.data.mode == "live"
+                            else ""
+                        )
+                    ),
+                    "tone": "alert" if found else "good"
+                }
+            ] + feed;
             if not replaying {
                 reload();
             }
         } elif kind == "scan_failed" {
             running = False;
-            error = "Scan failed: " + evt.data.error;
+            error = "The check didn't finish: " + evt.data.error;
         } elif kind == "reset" or kind == "step_done" {
             reload();
         }
@@ -171,9 +253,9 @@ def:pub Monitor -> JsxElement {
         running = True;
         res = await start_scan(as_of if mode == "replay" else "", pace, use_llm, mode);
         if res.status == "busy" {
-            error = "A scan is already running; watching it instead.";
+            error = "A check is already running. You're seeing that one.";
         } elif res.status == "failed" {
-            error = "The scan failed; see the server log.";
+            error = "The check failed. Try again in a moment.";
             running = False;
         }
     }
@@ -214,187 +296,273 @@ def:pub Monitor -> JsxElement {
     latest: AlertView | None = snap.alerts[0] if snap and snap.alerts else None;
     topics = snap.topics if snap else [];
     last_sched = [r for r in snap.runs if r.trigger == "schedule"] if snap else [];
+    every_h = int(snap.schedule_seconds / 3600) if snap and snap.schedule_seconds else 6;
+    point = [p for p in snap.replay if p.as_of == as_of] if snap else [];
+    name = snap.person.name if snap and snap.person.name else "";
 
-    <div className="monitor">
-        <section className="hero">
-            <div>
-                <p className="eyebrow">{"The Anthony case · historical replay" if mode == "replay" else "Live · El Peruano, gob.pe, Congreso"}</p>
-                <h1>{"Would Anthony have known in time?" if mode == "replay" else "Is anything threatening " + (snap.person.name + "'s" if snap else "your") + " plan?"}</h1>
-                <p className="lede">
-                    {snap.person.plan if snap else "Loading the watch..."}
-                </p>
+    <div className="page overview">
+        <section className="how-it-works" aria-label="How ClearHorizon works">
+            <div className="how-step">
+                <span className="how-num">1</span>
+                <div>
+                    <strong>Tell us what you rely on</strong>
+                    <span>A scholarship, a salary, a pension, a program…</span>
+                </div>
             </div>
-            <div className="hero-side">
-                {for t in topics {
-                    <div key={"ht-" + t.id} className="hero-watch">
-                        <div className={"status-chip st-" + (t.status or "unscanned")}>
-                            {(t.status or "unscanned").upper()}
-                        </div>
-                        <div className="hero-topic">{t.title}</div>
-                        <div className="hero-sub">{t.agency}</div>
-                    </div>
-                }}
-                {if snap and not topics {
-                    <div className="hero-watch">
-                        <div className="hero-topic">{"No active watch" if mode == "live" else "No replay watch"}</div>
-                        <div className="hero-sub"><Link to="/watches">Set one up →</Link></div>
-                    </div>
-                }}
+            <div className="how-step">
+                <span className="how-num">2</span>
+                <div>
+                    <strong>We read the official sources</strong>
+                    <span>El Peruano, gob.pe and Congress, every {str(every_h)} hours</span>
+                </div>
+            </div>
+            <div className="how-step">
+                <span className="how-num">3</span>
+                <div>
+                    <strong>You get an alert and a to-do list</strong>
+                    <span>If something published could hurt your plan</span>
+                </div>
             </div>
         </section>
 
-        <section className="controls panel">
-            <div className="control-group">
-                <span className="control-label">Mode</span>
-                <div className="chips">
-                    <button
-                        className={"chip" + (" is-on" if mode == "replay" else "")}
-                        title="The 2024-2025 historical reconstruction (illustrative figures)"
-                        onClick={lambda { pick_mode("replay"); }}
-                        disabled={running}
-                    >
-                        Replay 2024-25
-                    </button>
-                    <button
-                        className={"chip" + (" is-on" if mode == "live" else "")}
-                        title="Fetch current publications from the official channels"
-                        onClick={lambda { pick_mode("live"); }}
-                        disabled={running}
-                    >
-                        Live sources
-                    </button>
-                </div>
-                <span className="control-note">
-                    {(
-                        "Fetches El Peruano, gob.pe and Congreso for " + str(len(topics)) + " active watch(es) as of today · "
-                        + (str(snap.live_documents) if snap else "0") + " live document(s) on the graph"
-                    ) if mode == "live" else "Replays the demo watch's published record as it stood on the chosen date."}
-                </span>
-            </div>
+        <ModeSwitch mode={mode} on_pick={pick_mode} disabled={running}/>
+
+        <section className="card status-card">
             {if mode == "replay" {
-            <div className="control-group">
-                <span className="control-label">Replay as of</span>
-                <div className="chips">
-                    {if snap {
-                        for p in snap.replay {
-                            <button
-                                key={"rp-" + p.label}
-                                className={"chip" + (" is-on" if p.as_of == as_of else "")}
-                                title={p.note}
-                                onClick={lambda { as_of = p.as_of; }}
-                                disabled={running}
-                            >
-                                {p.label}
-                            </button>
-                        }
+                <div className="status-intro">
+                    <p className="story-tag">Example story</p>
+                    <h1>Would {name or "Anthony"} have known in time?</h1>
+                    <p className="lead">
+                        This replays what the government published in 2024 and 2025, so you can see when ClearHorizon
+                        would have raised the alarm and how much warning it would have given.
+                    </p>
+                </div>
+            } else {
+                <div className="status-intro">
+                    <h1>{("Hi " + name + ", here") if name else "Here"}'s what we're keeping an eye on</h1>
+                    <p className="lead">We check the official sources for anything that could affect each of these.</p>
+                </div>
+            }}
+            {if snap and snap.person.plan {
+                <div className="plan-quote">
+                    <span className="plan-label">{(name + "'s plan") if name else "Your plan"}</span>
+                    <p>{snap.person.plan}</p>
+                </div>
+            }}
+            {if not snap {
+                <p className="loading">Loading…</p>
+            }}
+            <ul className="tracked-list">
+                {for t in topics {
+                    <li key={"ht-" + t.id} className={"tracked" + ("" if t.active else " is-paused")}>
+                        <LevelBadge status={t.status}/>
+                        <div className="tracked-text">
+                            <span className="tracked-title">{t.title}</span>
+                            <span className="tracked-sub">
+                                {kind_name(t.kind)}
+                                {(" · " + t.agency) if t.agency else ""}
+                                {(" · key date " + nice_date(t.expected_open)) if t.expected_open else ""}
+                                {"" if t.active else " · paused"}
+                            </span>
+                        </div>
+                    </li>
+                }}
+            </ul>
+            {if snap and not topics {
+                <div className="nothing-yet">
+                    <p>
+                        <strong>{"You're not tracking anything yet." if mode == "live" else "The example has been removed."}</strong>
+                        {" "}Tell us what you depend on and we'll start watching for changes.
+                    </p>
+                    <Link to="/watches" className="btn btn-primary">Add something to track</Link>
+                </div>
+            }}
+            {if snap and topics and mode == "live" {
+                <p className="status-foot"><Link to="/watches">Add or change what you track →</Link></p>
+            }}
+        </section>
+
+        <section className="card check-card">
+            <h2>{"Check for changes" if mode == "live" else "Play the example"}</h2>
+            {if mode == "replay" {
+                <div className="replay-pick">
+                    <p className="step-label">Pick a moment in the story:</p>
+                    <div className="date-chips">
+                        {if snap {
+                            for p in snap.replay {
+                                <button
+                                    key={"rp-" + p.label}
+                                    className={"date-chip" + (" is-on" if p.as_of == as_of else "")}
+                                    aria-pressed={p.as_of == as_of}
+                                    onClick={lambda { as_of = p.as_of; }}
+                                    disabled={running}
+                                >
+                                    {p.label}
+                                </button>
+                            }
+                        }}
+                    </div>
+                    {if point {
+                        <p className="date-note">{point[0].note}</p>
                     }}
                 </div>
-                <span className="control-note">
-                    {[p.note for p in snap.replay if p.as_of == as_of][0] if snap and [p for p in snap.replay if p.as_of == as_of] else ""}
-                </span>
-            </div>
+            } else {
+                <p className="check-explain">
+                    Look for new publications about everything you track, right now.
+                    {" " + (str(snap.live_documents) + " official documents collected so far.") if snap else ""}
+                </p>
             }}
-            <div className="control-row">
-                <label className="control-label" htmlFor="pace">Walker pace</label>
-                <input
-                    id="pace"
-                    type="range"
-                    min="0"
-                    max="2"
-                    step="0.1"
-                    value={pace}
-                    onChange={lambda (e: ChangeEvent) { pace = float(e.target.value); }}
-                />
-                <span className="mono">{str(pace)}s / node</span>
-                <label className="toggle">
-                    <input
-                        type="checkbox"
-                        checked={use_llm}
-                        onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}
-                    />
-                    <span>by llm {"(" + snap.model + ")" if snap and snap.llm else "(no key: rules)"}</span>
-                </label>
-                <span className="spacer"></span>
-                <button className="btn ghost" onClick={reset} disabled={running} title={"Clear " + mode + " alerts and scan history; watches and documents stay"}>{"Reset replay" if mode == "replay" else "Reset live alerts"}</button>
-                <button className="btn primary" onClick={run_scan} disabled={running}>
-                    {("Walking… (" + watching + ")") if running else "Run the walker"}
+            <div className="check-row">
+                <button className="btn btn-primary btn-big" onClick={run_scan} disabled={running}>
+                    {(
+                        ("Automatic check running…" if watching == "schedule" else "Checking…")
+                        if running
+                        else (
+                            "Check now"
+                            if mode == "live"
+                            else ("Check as of " + point[0].label if point else "Run the example")
+                        )
+                    )}
                 </button>
+                {if snap {
+                    <p className="auto-note">
+                        <span className="auto-dot" aria-hidden="true"></span>
+                        {"We also check " + ("your real updates" if snap.monitor_mode == "live" else "the example") + " automatically every " + str(every_h) + " hours. "}
+                        {"Next automatic check " + time_until(snap.next_run) + ". "}
+                        {(
+                            "Last one " + ago(last_sched[0].started) + ", " + str(last_sched[0].alerts) + " alert(s)."
+                            if last_sched
+                            else "None yet since the server started."
+                        )}
+                    </p>
+                }}
             </div>
             {if error {
-                <div className="error-line">{error}</div>
+                <div className="notice notice-error" role="alert">{error}</div>
             }}
-        </section>
 
-        <section className="panel graph-panel">
-            <div className="panel-head">
-                <h2>Live walk</h2>
-                <span className="legend">
-                    <span className="lg lg-current"></span>current
-                    <span className="lg lg-visited"></span>visited
-                    <span className="lg lg-skipped"></span>not yet published
-                </span>
-            </div>
-            <WalkerGraph
-                nodes={nodes}
-                edges={edges}
-                current={current}
-                visited={visited}
-                skipped={skipped}
-                hot={hot}
-                running={running}
-            />
-        </section>
-
-        <div className="split">
-            <section className="panel feed-panel">
-                <div className="panel-head">
-                    <h2>Walker steps</h2>
-                    <span className="muted">{str(len(feed))} events</span>
-                </div>
+            <div className="progress" aria-live="polite">
+                <h3>{"What we're checking" if running else "What we checked"}</h3>
                 {if not feed {
-                    <p className="empty">{"Pick a replay date and run the walker. Each node it enters shows up here as it happens." if mode == "replay" else "Run the walker to fetch today's publications for every active watch. Each node it enters shows up here as it happens."}</p>
+                    <p className="muted">
+                        {(
+                            "Press the button above. Each source we read and each document we find will appear here as it happens."
+                            if mode == "live"
+                            else "Pick a date and press the button. Each step appears here as it happens. Tip: try Jun 2024 first (all quiet), then Sep 2024."
+                        )}
+                    </p>
                 }}
-                <ol className="feed">
+                <ol className="progress-list">
                     {for f in feed {
-                        <li key={f["id"]} className={"feed-item ph-" + f["phase"] + " ty-" + f["type"]}>
-                            <span className="feed-icon">{f["icon"]}</span>
-                            <span className="feed-msg">{f["message"]}</span>
+                        <li key={f["id"]} className={"progress-item tone-" + f["tone"]}>
+                            <span className="progress-mark" aria-hidden="true">{step_mark(f["tone"])}</span>
+                            <div>
+                                <div className="progress-title">{f["title"]}</div>
+                                {if f["detail"] and f["detail"] != f["title"] {
+                                    <div className="progress-detail">{f["detail"]}</div>
+                                }}
+                            </div>
                         </li>
                     }}
                 </ol>
-            </section>
+            </div>
 
-            <aside className="side">
-                <section className="panel sched">
-                    <div className="panel-head">
-                        <h2>Autonomous monitor</h2>
-                        <span className="pulse-dot"></span>
+            <details className="more">
+                <summary>Show the map of everything we check</summary>
+                <p className="muted small">
+                    How the check moves from your plan, to what you track, to each official source and document. The
+                    moving dot shows where it is right now.
+                </p>
+                <div className="map-legend">
+                    <span><span className="lg lg-current"></span>checking now</span>
+                    <span><span className="lg lg-visited"></span>already read</span>
+                    <span><span className="lg lg-skipped"></span>not published yet</span>
+                </div>
+                <WalkerGraph
+                    nodes={nodes}
+                    edges={edges}
+                    current={current}
+                    visited={visited}
+                    skipped={skipped}
+                    hot={hot}
+                    running={running}
+                />
+            </details>
+
+            <details className="more">
+                <summary>More options</summary>
+                <div className="options">
+                    <label className="option">
+                        <input
+                            type="checkbox"
+                            checked={use_llm}
+                            onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}
+                        />
+                        <span>
+                            <strong>Use AI to double-check matches and explain them</strong>
+                            <span className="option-hint">
+                                {(
+                                    "Uses " + snap.model + ". Without it, built-in rules decide alone."
+                                    if snap and snap.llm
+                                    else "AI isn't set up on this server, so built-in rules are used either way."
+                                )}
+                            </span>
+                        </span>
+                    </label>
+                    <label className="option" htmlFor="pace">
+                        <span>
+                            <strong>Step-by-step speed</strong>
+                            <span className="option-hint">Pause {str(pace)} seconds on each step so you can follow along (0 = as fast as possible).</span>
+                        </span>
+                    </label>
+                    <input
+                        id="pace"
+                        className="range"
+                        type="range"
+                        min="0"
+                        max="2"
+                        step="0.1"
+                        value={pace}
+                        onChange={lambda (e: ChangeEvent) { pace = float(e.target.value); }}
+                    />
+                    <div className="option">
+                        <span>
+                            <strong>{"Clear the example results" if mode == "replay" else "Clear my alerts"}</strong>
+                            <span className="option-hint">
+                                Removes the {"example's" if mode == "replay" else "real-update"} alerts and check history.
+                                What you track and the documents already collected are kept.
+                            </span>
+                        </span>
+                        <button className="btn btn-quiet" onClick={reset} disabled={running}>Clear</button>
                     </div>
-                    <p>
-                        <code>@schedule(interval=21600)</code> walks every watched topic on its own every six hours, with nobody at the keyboard.
-                    </p>
-                    {if snap {
-                        <dl className="kv">
-                            <dt>Next run</dt>
-                            <dd>in {hours_until(snap.next_run)} ({utc_hm(snap.next_run)})</dd>
-                            <dt>Last autonomous run</dt>
-                            <dd>{(ago(last_sched[0].started) + " · " + str(last_sched[0].alerts) + " alert(s)") if last_sched else "not yet since this server started"}</dd>
-                            <dt>Scans so far</dt>
-                            <dd>{str(len(snap.runs))}</dd>
-                            <dt>Scheduled mode</dt>
-                            <dd>{snap.monitor_mode}</dd>
-                        </dl>
-                    }}
-                </section>
+                </div>
+            </details>
+        </section>
+
+        <section className="latest">
+            <div className="section-head">
+                <h2>Latest alert</h2>
                 {if latest {
-                    <AlertCard alert={latest} compact={True} on_change={reload}/>
-                } else {
-                    <section className="panel empty-alert">
-                        <h2>No alert yet</h2>
-                        <p className="muted">{"Replay \"Jun 2024\" to see a quiet scan, then \"Sep 2024\": the week after the 2025 budget bill was published." if mode == "replay" else "A live scan raises an alert when a current publication about a watch carries a threat phrase (rules) or the model judges it a threat. Run one to fetch today's documents."}</p>
-                    </section>
+                    <Link to="/alerts">See all alerts →</Link>
                 }}
-            </aside>
-        </div>
+            </div>
+            {if latest {
+                <AlertCard alert={latest} compact={True} on_change={reload}/>
+            } else {
+                <div className="card empty-state">
+                    <div className="empty-icon" aria-hidden="true">✓</div>
+                    <div>
+                        <h3>{"No threats found in the sources we checked" if mode == "live" else "No alert in the example yet"}</h3>
+                        <p className="muted">
+                            {(
+                                "When a new official document about something you track could hurt your plan, the alert shows up here with what you can do."
+                                if mode == "live"
+                                else "Try \"Jun 2024\" to see a quiet check, then \"Sep 2024\": the week after the 2025 budget bill was published."
+                            )}
+                        </p>
+                    </div>
+                </div>
+            }}
+        </section>
     </div>
 }
