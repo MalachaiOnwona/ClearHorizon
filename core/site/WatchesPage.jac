@@ -140,7 +140,7 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
             <Field label="Government office in charge" hint="e.g. PRONABEC or MINEDU. Named in your next steps.">
                 <input value={agency} onChange={lambda (e: ChangeEvent) { agency = e.target.value; }}/>
             </Field>
-            <Field label="Key date" hint="When it opens or when you need it. Alerts tell you how many days of warning you have.">
+            <Field label="Key date" hint="When the program should act, e.g. a call opens or a payment is due. Alerts tell you how many days of warning you have.">
                 <input type="date" value={expected_open} onChange={lambda (e: ChangeEvent) { expected_open = e.target.value; }}/>
             </Field>
             <Field label="Budget year" hint="The year whose government budget this depends on.">
@@ -225,7 +225,7 @@ def PersonForm(person: PersonView, on_saved: any) -> JsxElement {
             <Field label="Your name" hint="">
                 <input value={name} onChange={lambda (e: ChangeEvent) { name = e.target.value; saved = False; }}/>
             </Field>
-            <Field label="Your plan's deadline" hint="When everything needs to be in place.">
+            <Field label="Your plan's deadline" hint="When you need everything in place, for all the things you track.">
                 <input type="date" value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
             </Field>
             <Field label="A little about you" hint="e.g. student in Lima, teacher in Cusco, caring for a grandparent.">
@@ -270,7 +270,7 @@ def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
             <LevelBadge status={w.status}/>
             <span className="tag">{kind_name(w.kind)}</span>
             {if w.origin == "seed" {
-                <span className="tag tag-example" title="Used by the 2024 example. It can be paused but not deleted.">Example</span>
+                <span className="tag tag-example" title="Used by the 2026 example. It can be paused but not deleted.">Example</span>
             }}
             {if not w.active {
                 <span className="tag tag-paused">Paused</span>

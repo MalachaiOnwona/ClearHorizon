@@ -109,7 +109,7 @@ def:pub Shell -> JsxElement {
                 <p className="footer-links">
                     <Link to="/mobile">Phone app</Link>
                     <span aria-hidden="true">·</span>
-                    <span>The 2024 example uses illustrative budget figures; every alert links to its official source.</span>
+                    <span>The example replays Anthony's real 2026 story; every alert links to its official source.</span>
                 </p>
             </div>
         </footer>

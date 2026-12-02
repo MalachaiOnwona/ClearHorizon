@@ -165,7 +165,7 @@ def:pub plain_text(s: str) -> str {
     return out;
 }
 
-"""The switch between the person's real updates (live) and the 2024 example story (replay)."""
+"""The switch between the person's real updates (live) and Anthony's 2026 example story (replay)."""
 def:pub ModeSwitch(mode: str, on_pick: any, disabled: bool = False) -> JsxElement {
     <div className="mode-switch" role="group" aria-label="Show real updates or the example">
         <button
@@ -183,8 +183,8 @@ def:pub ModeSwitch(mode: str, on_pick: any, disabled: bool = False) -> JsxElemen
             disabled={disabled}
             onClick={lambda { on_pick.call(None, "replay"); }}
         >
-            <span className="mode-title">Example from 2024</span>
-            <span className="mode-sub">A real scholarship cut, replayed</span>
+            <span className="mode-title">Example from 2026</span>
+            <span className="mode-sub">A real scholarship call that came late, replayed</span>
         </button>
     </div>
 }

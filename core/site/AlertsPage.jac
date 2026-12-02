@@ -83,7 +83,7 @@ def:pub AlertsPage -> JsxElement {
                 } else {
                     <div>
                         <h2>The example hasn't been run yet</h2>
-                        <p>Run the 2024 example on the overview page to see the alert it would have raised.</p>
+                        <p>Run the 2026 example on the overview page to see the alert it would have raised.</p>
                         <p><Link to="/" className="btn btn-primary">Go to the example</Link></p>
                     </div>
                 }}
