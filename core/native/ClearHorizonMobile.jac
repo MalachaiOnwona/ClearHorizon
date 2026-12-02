@@ -82,7 +82,7 @@ def AlertBody(a: AlertView) -> JsxElement {
     <View style={styles.card}>
         <Pill label={sev_label(a.severity)} tone={sev_color(a.severity)}/>
         <Text style={styles.h2}>{a.headline}</Text>
-        {(<Text style={[styles.text, {"color": C.sun_ink, "fontWeight": "700"}]}>{str(a.lead_days) + " days of warning before your key date"}</Text>) if a.lead_days > 0 else <View/>}
+        {(<Text style={[styles.text, {"color": C.sky_ink, "fontWeight": "700"}]}>{str(a.lead_days) + " days of warning before your key date"}</Text>) if a.lead_days > 0 else <View/>}
         <Text style={styles.text}>{plain(a.summary)}</Text>
         {(
             <View style={{"gap": 6, "marginTop": 4}}>
@@ -257,7 +257,7 @@ def:pub ClearHorizonMobile -> JsxElement {
                                 <View style={[styles.check, styles.checkOn if s.done else {}]}>
                                     <Text style={{"color": "#ffffff", "fontWeight": "800"}}>{"✓" if s.done else ""}</Text>
                                 </View>
-                                <Text style={[styles.small, {"color": C.sun_ink, "flex": 1, "fontWeight": "700"}]}>{(STEP_KIND[s.kind] if s.kind in STEP_KIND else s.kind.replace("_", " ")) + " · " + s.when}</Text>
+                                <Text style={[styles.small, {"color": C.sky_ink, "flex": 1, "fontWeight": "700"}]}>{(STEP_KIND[s.kind] if s.kind in STEP_KIND else s.kind.replace("_", " ")) + " · " + s.when}</Text>
                             </View>
                             <Text style={[styles.h2, {"fontSize": 15}]}>{s.title}</Text>
                             <Text style={styles.muted}>{s.detail}</Text>

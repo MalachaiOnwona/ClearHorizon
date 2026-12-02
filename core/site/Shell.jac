@@ -84,10 +84,7 @@ def:pub Shell -> JsxElement {
             <div className="masthead-inner">
                 <Link to="/" className="wordmark">
                     <Logo/>
-                    <span className="wordmark-text">
-                        <span className="wordmark-name">ClearHorizon</span>
-                        <span className="wordmark-sub">Know early when Peru's government changes something you rely on</span>
-                    </span>
+                    <span className="wordmark-name">ClearHorizon</span>
                 </Link>
                 <NavLinks path={path} cls="topnav"/>
                 <span
