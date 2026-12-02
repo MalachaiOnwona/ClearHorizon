@@ -10,7 +10,7 @@ actionable next steps. It runs in two modes:
 - **live** fetches today's publications from the real official channels (El Peruano,
   gob.pe for PRONABEC and MEF, Congreso) and reads those.
 
-Built in Jac on diffwalker's layout: three apps over one shared `core/`.
+Built in Jac: three apps over one shared `core/`.
 
 ```
 jac.toml            apps: web (server + browser UI), mobile (mobUI), cli

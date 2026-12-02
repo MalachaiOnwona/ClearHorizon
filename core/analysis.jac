@@ -6,7 +6,7 @@ import unicodedata;
 
 """Budget-drop analysis.
 
-Two layers, as in diffwalker's review pipeline:
+Two layers:
 
 1. `budget_delta` is deterministic: it lines the watched program's budget lines up by
    fiscal year and computes the drop. Those numbers are the facts an alert reports.
