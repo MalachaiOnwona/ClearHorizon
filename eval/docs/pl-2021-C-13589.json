@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "f0b7356efdc18eb70f5b912704c2370a79c92bfb526cde5ef7c5a30a37e7a264",
+ "available_on": "2025-12-15",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-13589",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Ugarte Mamani, Jhakeline Katy; Sánchez Palomino, Roberto Helbert; Coayla Juárez, Jorge Samuel; Varas Meléndez, Elías Marcial; Tacuri Valdivia, Germán Adolfo; Vásquez Vela, Lucinda\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-12-15T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 13589, \"proyectoLey\": \"13589/2025-CR\", \"rowsTotal\": 41, \"titulo\": \"PROYECTO DE LEY QUE CREA EL PROGRAMA NACIONAL BECA 18 DE PROTECCIÓN Y ACCESO EDUCATIVO PARA GARANTIZAR LA CONTINUIDAD EDUCATIVA DE LOS HIJOS DE SERVIDORES PÚBLICOS FALLECIDOS PRODUCTO DE LA CRIMINALIDAD\\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

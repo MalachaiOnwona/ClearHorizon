@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2456588-1",
+ "retrieved_at": "2026-11-10T22:33:44Z",
+ "sha256": "d32f23b800e804e911c4a855df0e9e746cf0a5c8ef8bf4e2406f713306f0d774",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2456588-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"EDUCACION\", \"fechaPublicacion\": \"20251108\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 500-2025-MINEDU\", \"op\": \"2456588-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Modifican la R.M. N° 008-2025-MINEDU, mediante la cual se delegan diversas facultades y atribuciones en diversos funcionarios del Ministerio de Educación, durante el Año Fiscal 2025\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/4n3sRFNfqVoAE7qVuD1uE9/*/2456588-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/4n3sRFNfqVoAE7qVuD1uE9/*/2456588-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/4n3sRFNfqVoAE7qVuD1uE9/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2456588-1_preview.jpg\"}]}"
+}

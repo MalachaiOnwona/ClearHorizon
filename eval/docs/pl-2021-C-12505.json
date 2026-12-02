@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "99aae03964359f7eb19603f907ebbd9c70580332d1914b6d9664557a468c76bc",
+ "available_on": "2025-09-18",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-12505",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Ugarte Mamani, Jhakeline Katy; Sánchez Palomino, Roberto Helbert; Tacuri Valdivia, Germán Adolfo; Varas Meléndez, Elías Marcial; Echeverría Rodríguez, Hamlet; Coayla Juárez, Jorge Samuel\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"Orden del Día\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-09-18T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 12505, \"proyectoLey\": \"12505/2025-CR\", \"rowsTotal\": 43, \"titulo\": \"PROYECTO DE LEY QUE DECLARA DE INTERÉS NACIONAL LA CONMEMORACIÓN DEL BICENTENARIO DEL DIARIO OFICIAL EL PERUANO\\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

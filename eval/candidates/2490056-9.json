@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/EX/2490056-9",
+ "retrieved_at": "2026-11-10T22:51:46Z",
+ "sha256": "9355d9ff2f79c28a265fc5cd1ec6f5985ea5dc729f8a7ef0a3dae2cbca01142c",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2490056-9",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2490056-9\": \"Decreto Supremo que declara el Estado de Emergencia en varios distritos de algunas provincias del departamento de Arequipa y en el distrito de Ocucaje de la provincia de Ica del departamento de Ica, por impacto de daños a consecuencia de intensas precipitaciones pluviales\\n Nombran Ministro de Desarrollo Agrario y Riego\\n RESOLUCIÓN SUPREMA\\n Nº 054-2026-PCM\\n Lima, 24 de febrero de 2026\\n Vista la propuesta de la señora Presidente del Consejo de Ministros;\\n De conformidad con el artículo 122 de la Constitución Política del Perú; el artículo 15-A de la Ley Nº 29158, Ley Orgánica del Poder Ejecutivo; y,\\n Estando a lo acordado;\\n SE RESUELVE:\\n Artículo 1.- Nombrar Ministro de Estado en el Despacho de Desarrollo Agrario y Riego, al señor Felipe César Meza Millán.\\n Artículo 2.- La declaración jurada del ministro nombrado es publicada en la página web de la Presidencia del Consejo de Ministros, en la misma fecha de publicación de la presente Resolución Suprema.\\n Regístrese, comuníquese y publíquese.\\n JOSÉ MARÍA BALCÁZAR ZELADA\\n Presidente de la República\\n DENISSE AZUCENA MIRALLES MIRALLES\\n Presidente del Consejo de Ministros\\n 2490056-9\"}, \"hits\": [{\"_pub\": \"EX\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"SECRETARIA DEL CONSEJO DE MINISTROS\", \"fechaPublicacion\": \"20260224\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 054-2026-PCM\", \"op\": \"2490056-9\", \"paginas\": \"1\", \"rubro\": \"EX\", \"sector\": \"2066\", \"sumilla\": \"Nombran Ministro de Desarrollo Agrario y Riego\", \"tipoDispositivo\": \"RESOLUCION SUPREMA\", \"tipoPublicacion\": \"EX\", \"urlPDF\": \"/api/archivo/file/2tyD-EqeqGA8Ee6RvXMJMt/*/2490056-9.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/2tyD-EqeqGA8Ee6RvXMJMt/*/2490056-9_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/2tyD-EqeqGA8Ee6RvXMJMt/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2490056-9_preview.jpg\"}]}"
+}

@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2494030-1",
+ "retrieved_at": "2026-11-10T22:53:44Z",
+ "sha256": "6f99920872edef907cfb69d0f81e1f15060bad546a6e1e372c025cc40a58232c",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2494030-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2494030-1\": \"Designan director de la Unidad de Contabilidad de la Oficina de Administración del SENAMHI\\n Designan Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo - PRONABEC\\n Resolución Ministerial \\n N° 134-2026-MINEDU\\n Lima, 9 de marzo de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo - PRONABEC;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar al señor RAFAEL ANTONIO BASURTO ZAPATA, en el cargo de Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo - PRONABEC.\\n Regístrese, comuníquese y publíquese.\\n Erfurt Manuel Castillo Vera \\n Ministro de Educación\\n 2494030-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260310\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 134-2026-MINEDU\", \"op\": \"2494030-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo – PRONABEC\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/33szI-83KZg8MSfskvuFxv/*/2494030-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/33szI-83KZg8MSfskvuFxv/*/2494030-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/33szI-83KZg8MSfskvuFxv/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2494030-1_preview.jpg\"}]}"
+}

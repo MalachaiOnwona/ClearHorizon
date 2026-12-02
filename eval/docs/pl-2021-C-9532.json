@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "01029fd929b6878f75fb494805d0ebee9a255cb1bb796fc647c3ff49d57ffafd",
+ "available_on": "2024-11-19",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-9532",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Huamán Coronado, Raúl; Ventura Ángel, Héctor José; Santisteban Suclupe, Magally; Infantes Castañeda, Mery Eliana; Ramírez García, Tania Estefany; Obando Morgan, Auristela Ana; Jiménez Heredia, David Julio; Chacón Trujillo, Nilza Merly; Flores Ruiz, Víctor Seferino\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2024-11-19T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 9532, \"proyectoLey\": \"09532/2024-CR\", \"rowsTotal\": 41, \"titulo\": \"LEY QUE DECLARA DE INTERÉS NACIONAL Y DE NECESIDAD PÚBLICA EL OTORGAMIENTO DE LA BECA VRAEM A FAVOR DE LOS ESTUDIANTES DE LAS REGIONES QUE COMPONEN EL ÁMBITO DEL VALLE DE LOS RÍOS APURÍMAC, ENE Y MANTARO\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2473125-1",
+ "retrieved_at": "2026-11-10T22:43:04Z",
+ "sha256": "f69e79646b9599e3b887c3d81edd0949436efd595e445cfae4f137ca77d9ea99",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2473125-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"ECONOMIA Y FINANZAS\", \"fechaPublicacion\": \"20251231\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2473125-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2069\", \"sumilla\": \"Decreto Supremo que autoriza Transferencias de Partidas en el Presupuesto del Sector Público para el Año Fiscal 2025 a favor de la Reserva de Contingencia y del Ministerio de Educación\", \"tipoDispositivo\": \"DECRETO SUPREMO\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/9qcPxOcX4TU9QRx3Mkyjcu/*/2473125-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/9qcPxOcX4TU9QRx3Mkyjcu/*/2473125-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/9qcPxOcX4TU9QRx3Mkyjcu/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2473125-1_preview.jpg\"}]}"
+}

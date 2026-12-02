@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "cbeb53edd2d81b2b534f7831ea548ad45c7249e9db07f5e978297cf76d7eae14",
+ "available_on": "2026-06-22",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-14826",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Montalvo Cubas, Segundo Toribio; Cruz Mamani, Flavio; Mita Alanoca, Isaac; Espiritu Cavero, Raul; Gonza Castillo, Américo; Taipe Coronado, María Elizabeth\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2026-06-22T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 14826, \"proyectoLey\": \"14826/2025-CR\", \"rowsTotal\": 43, \"titulo\": \"PROYECTO DE LEY QUE GARANTIZA LA CONTINUIDAD, SOSTENIBILIDAD FINANCIERA Y OPORTUNA EJECUCIÓN DEL PROGRAMA BECA GENERACIÓN DEL BICENTENARIO\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

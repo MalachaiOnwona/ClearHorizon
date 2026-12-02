@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "c45fdee56933b3237c89a59d3fcb96806bcea55816eb6af13ae9d5aca3d8d1ee",
+ "available_on": "2026-01-05",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-13655",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Acuña Peralta, María Grimaneza; Salhuana Cavides, Eduardo; Heidinger Ballesteros, Nelcy Lidia; Elías Ávalos, José Luis; Cordero Jon Tay, Luis Gustavo; García Correa, Idelso Manuel\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2026-01-05T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 13655, \"proyectoLey\": \"13655/2025-CR\", \"rowsTotal\": 41, \"titulo\": \"PROYECTO DE LEY QUE MODIFICA LA LEY 29837, LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO CON LA FINALIDAD DE OPTIMIZAR EL CUMPLIMIENTO DEL COMPROMISO DE SERVICIO AL PERÚ\\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

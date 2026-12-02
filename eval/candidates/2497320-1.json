@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2497320-1",
+ "retrieved_at": "2026-11-10T22:55:08Z",
+ "sha256": "60fe89b2c0b0b60a15e09d0bdefa8abd8f54e045df66e5c25c798c0ee69c27c0",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2497320-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2497320-1\": \"Aprueban nuevos modelos de convenios a ser suscritos entre el Organismo de Estudios y Diseño de Proyectos de Inversión (OEDI) con los gobiernos regionales y los gobiernos locales\\n Designan Asesor del Despacho Viceministerial de Promoción del Empleo y Capacitación Laboral I\\n Resolución Ministerial\\n N° 067-2026-TR\\n Lima, 18 de marzo de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Asesor(a) del Despacho Viceministerial de Promoción del Empleo y Capacitació n Laboral I del Ministerio de Trabajo y Promoción del Empleo; \\n Que, es necesario emitir el acto de administración interna mediante el cual se designe a la persona que asumirá dicho cargo; \\n Con las visaciones de la Secretaría General, de la Oficina General de Recursos Humanos y de la Oficina General de Asesoría Jurídica; y, \\n De conformidad con lo dispuesto en la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; la Ley N° 29158, Ley Orgánica del Poder Ejecutivo; la Ley N° 29381, Ley de Organización y Funciones del Ministerio de Trabajo y Promoción del Empleo; y, la Resolución Ministerial N° 194-2024-TR, que actualiza el Texto Integrado del Reglamento de Organización y Funciones del Ministerio de Trabajo y Promoción del Empleo; \\n SE RESUELVE: \\n Artículo Único.- Designar al señor ARMANDO RUFINO BAZAN LOPEZ, en el cargo de Asesor del Despacho Viceministerial de Promoción del Empleo y Capacitación Laboral I del Ministerio de Trabajo y Promoción del Empleo. \\n Regístrese, comuníquese y publíquese. \\n ÓSCAR FAUSTO FERNÁNDEZ CÁCERES \\n Ministro de Trabajo y Promoción del Empleo \\n 2497320- 1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINIST.DE TRABAJO Y PROMOCION DEL EMPLEO\", \"fechaPublicacion\": \"20260319\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 067-2026-TR\", \"op\": \"2497320-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2076\", \"sumilla\": \"Designan Asesor del Despacho Viceministerial de Promoción del Empleo y Capacitación Laboral I \", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/CyL1i_ygKJg9ICmGAEgij_/*/2497320-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/CyL1i_ygKJg9ICmGAEgij_/*/2497320-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/CyL1i_ygKJg9ICmGAEgij_/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2497320-1_preview.jpg\"}]}"
+}

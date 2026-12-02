@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "256d6cbf66bcf1e3d8652455313cfc50e44c3398c3312272e8ad463061e40c5a",
+ "available_on": "2025-07-14",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-11913",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Huamán Coronado, Raúl; Alegría García, Luis Arturo; Jiménez Heredia, David Julio; Moyano Delgado, Martha Lupe; Castillo Rivas, Eduardo Enrique; Ventura Ángel, Héctor José\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-07-14T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 11913, \"proyectoLey\": \"11913/2024-CR\", \"rowsTotal\": 43, \"titulo\": \"PROYECTO DE LEY QUE OTORGA BONIFICACION UNICA Y EXTRAORDINARIA DENOMINADO \\\"BONO BICENTENARIO A FAVOR DEL PERSONAL DEL INSTITUTO NACIONAL MATERNO PERINATAL \\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

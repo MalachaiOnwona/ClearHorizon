@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2509837-1",
+ "retrieved_at": "2026-11-10T23:01:41Z",
+ "sha256": "5e9890a0393616a562d5d8874b459ea0d85539a99cb36df5fc3422f556ed12fd",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2509837-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260425\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 248-2026-MINEDU\", \"op\": \"2509837-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Jefa de la Oficina de Bienestar Social y Relaciones Laborales de la Oficina General de Recursos Humanos\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/ETgRaR-A4ByAnRv3KYG_Vo/*/2509837-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/ETgRaR-A4ByAnRv3KYG_Vo/*/2509837-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/ETgRaR-A4ByAnRv3KYG_Vo/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2509837-1_preview.jpg\"}]}"
+}

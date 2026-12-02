@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2485761-1",
+ "retrieved_at": "2026-11-10T22:49:41Z",
+ "sha256": "f1e53c52af70e2653c266fd53fdc0d56fd85fe0c3344d0ec748d0661c229076d",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2485761-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2485761-1\": \"Aprueban ejecución de expropiación de área afectada de inmueble por la ejecución del Proyecto: “Creación del servicio de protección ante inundaciones en el Río Casma, Río Sechin y Río Grande, en los distritos de Comandante Noel, Buena Vista, Casma y Yaután- 4 distritos de la Provincia de Casma - Departamento de Ancash”, y el valor de tasación\\n Designan Directora de la Dirección de Gestión Escolar de la Dirección General de Calidad de la Gestión Escolar\\n Resolución Ministerial\\n N° 081-2026-MINEDU\\n Lima, 10 de febrero de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Director de la Dirección de Gestión Escolar de la Dirección General de Calidad de la Gestión Escolar, dependiente del Despacho Viceministerial de Gestión Institucional del Ministerio de Educación;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar a la señora NANCY JESSICA MARTINEZ CUERVO, en el cargo de Directora de la Dirección de Gestión Escolar de la Dirección General de Calidad de la Gestión Escolar, dependiente del Despacho Viceministerial de Gestión Institucional del Ministerio de Educación.\\n Regístrese, comuníquese y publíquese.\\n JORGE EDUARDO FIGUEROA GUZMÁN\\n Ministro de Educación\\n 2485761-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260211\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 081-2026-MINEDU\", \"op\": \"2485761-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Directora de la Dirección de Gestión Escolar de la Dirección General de Calidad de la Gestión Escolar\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/D8161WyNaSC8Ctn9RNzrbd/*/2485761-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/D8161WyNaSC8Ctn9RNzrbd/*/2485761-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/D8161WyNaSC8Ctn9RNzrbd/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2485761-1_preview.jpg\"}]}"
+}

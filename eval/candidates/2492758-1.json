@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2492758-1",
+ "retrieved_at": "2026-11-10T22:53:01Z",
+ "sha256": "516e74708b759b65e680c2a4ed7cfd32ed4b8531f159dabb990b244e25aa28cc",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2492758-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2492758-1\": \"Autorizan viaje de Ministro de Relaciones Exteriores a la República de Chile y encargan su Despacho a la Presidente del Consejo de Ministros\\n Designan Asesor de Alta Dirección del Despacho Ministerial\\n RESOLUCIÓN MINISTERIAL\\n N° 100-2026-JUS\\n Lima, 4 de marzo de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el puesto de confianza de Asesor de Alta Dirección del Despacho Ministerial del Ministerio de Justicia y Derechos Humanos;\\n Que, resulta necesario designar al profesional que ocupará dicho puesto;\\n Con el visado de la Oficina General de Recursos Humanos y de la Oficina General de Asesoría Jurídica; y,\\n De conformidad con lo dispuesto en la Ley N° 29158, Ley Orgánica del Poder Ejecutivo; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; la Ley N° 29809, Ley de Organización y Funciones del Ministerio de Justicia y Derechos Humanos; y, el Reglamento de Organización y Funciones del Ministerio de Justicia y Derechos Humanos, aprobado por Decreto Supremo N° 013-2017-JUS; \\n SE RESUELVE:\\n Artículo Único.- Designar al señor Carlomagno Chacón Gómez en el puesto de confianza de Asesor de Alta Dirección del Despacho Ministerial del Ministerio de Justicia y Derechos Humanos.\\n Regístrese, comuníquese y publíquese.\\n LUIS ENRIQUE JIMÉNEZ BORRA\\n Ministro\\n Ministerio de Justicia y Derechos Humanos\\n 2492758-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE JUSTICIA Y DERECHOS HUMANOS\", \"fechaPublicacion\": \"20260305\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 100-2026-JUS\", \"op\": \"2492758-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2073\", \"sumilla\": \"Designan Asesor de Alta Dirección del Despacho Ministerial\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/8KOH1iTAK8_AlCOGB6At0f/*/2492758-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/8KOH1iTAK8_AlCOGB6At0f/*/2492758-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/8KOH1iTAK8_AlCOGB6At0f/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2492758-1_preview.jpg\"}]}"
+}

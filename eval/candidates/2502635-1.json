@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2502635-1",
+ "retrieved_at": "2026-11-10T22:57:55Z",
+ "sha256": "0dd3020d098d502b06410e6762a8376f5e1b18da2b9dfe4594f9730588a83065",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2502635-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2502635-1\": \"Designan Jefe de la Oficina General de Asesoría Jurídica de la Presidencia del Consejo de Ministros\\n Designan Jefa de la Oficina General de Administración del Ministerio\\n Resolución Ministerial\\n N° 163-2026-EF/49\\n Lima, 1 de abril del 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el puesto de Jefe (a) de la Oficina General de Administración del Ministerio de Economía y Finanzas; \\n Que, en este contexto, resulta necesario designar a la persona que ejerza las funciones inherentes al referido puesto; y,\\n De conformidad con lo dispuesto en la Ley N° 31419, Ley que establece disposiciones para garantizar la idoneidad en el acceso y ejercicio de la función pública de funcionarios y directivos de libre designación y remoción; en su Reglamento, aprobado mediante Decreto Supremo N° 053-2022-PCM; en la Ley N° 29158, Ley Orgánica del Poder Ejecutivo; en la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, en el Texto Integrado Actualizado del Reglamento de Organización y Funciones del Ministerio de Economía y Finanzas, aprobado mediante Resolución Ministerial N° 331-2023-EF/41; \\n SE RESUELVE:\\n Artículo Único. Designar a la señora Claudia Janette Salaverry Hernandez en el puesto de Jefa de la Oficina General de Administración del Ministerio de Economía y Finanzas.\\n Regístrese, comuníquese y publíquese.\\n RODOLFO ACUÑA NAMIHAS\\n Ministro de Economía y Finanzas\\n 2502635-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE ECONOMIA Y FINANZAS\", \"fechaPublicacion\": \"20260406\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 163-2026-EF/49\", \"op\": \"2502635-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2069\", \"sumilla\": \"Designan Jefa de la Oficina General de Administración del Ministerio \", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/56Wx4Eh0Kyb9vdGg04l7K3/*/2502635-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/56Wx4Eh0Kyb9vdGg04l7K3/*/2502635-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/56Wx4Eh0Kyb9vdGg04l7K3/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2502635-1_preview.jpg\"}]}"
+}

@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2470120-1",
+ "retrieved_at": "2026-11-10T22:40:46Z",
+ "sha256": "fe6bbdb461eb8266ca26d9aaf7d3d39ac881c0153e990bbddadea89380775135",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2470120-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2470120-1\": \"Derogan Resolución Ministerial N° 276-2012-PCM, que aprueba la Directiva N° 001-2012-PCM/SINAGERD “Lineamientos para la Constitución y Funcionamiento de los Grupos de Trabajo de la Gestión de Riesgo de Desastres en los Tres Niveles de Gobierno”\\n Designan Jefe de Gabinete de Asesores del Despacho Ministerial\\n Resolución Ministerial\\n N° 570-2025-MINEDU\\n Lima, 18 de diciembre de 2025\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Jefe de Gabinete de Asesores del Despacho Ministerial del Ministerio de Educación;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar al señor LUIS ENRIQUE HERRERA ROMERO, en el cargo de Jefe de Gabinete de Asesores del Despacho Ministerial del Ministerio de Educación.\\n Regístrese, comuníquese y publíquese.\\n JORGE EDUARDO FIGUEROA GUZMÁN\\n Ministro de Educación\\n 2470120-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"EDUCACION\", \"fechaPublicacion\": \"20251219\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2470120-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Jefe de Gabinete de Asesores del Despacho Ministerial del Ministerio de\\r Educación \", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/8cpAwHgOKU295ZG_balN0W/*/2470120-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/8cpAwHgOKU295ZG_balN0W/*/2470120-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/8cpAwHgOKU295ZG_balN0W/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2470120-1_preview.jpg\"}]}"
+}

@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2501038-1",
+ "retrieved_at": "2026-11-10T22:56:43Z",
+ "sha256": "d0bb0a15f3009ddf088eb61b8e27c65df0ede6f88f942b8acb590c803d0d4fd4",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2501038-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2501038-1\": \"Aprueban el “Plan Anual de Transferencia de Competencias Sectoriales a los Gobiernos Regionales y Locales para el año 2026” del Ministerio del Ambiente\\n Designan Jefe de la Oficina de Tecnologías de la Información y Comunicación, dependiente de la Secretaría de Planificación Estratégica del Ministerio de Educación\\n Resolución Ministerial \\n Nº 190-2026-MINEDU \\n Lima, 27 de marzo de 2026 \\n CONSIDERANDO: \\n Que, se encuentra vacante el cargo de Jefe de la Oficina de Tecnologías de la Información y Comunicación, dependiente de la Secretaría de Planificación Estratégica del Ministerio de Educación; \\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente; \\n De conformidad con lo previsto en la Ley Nº 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley Nº 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo Nº 001-2015-MINEDU; \\n SE RESUELVE: \\n Artículo Único.- Designar al señor MANUEL COK APARCANA, en el cargo de Jefe de la Oficina de Tecnologías de la Información y Comunicación, dependiente de la Secretaría de Planificación Estratégica del Ministerio de Educación. \\n Regístrese, comuníquese y publíquese. \\n María Esther Cuadros Espinoza \\n Ministra de Educación \\n 2501038-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260329\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 190-2026-MINEDU\", \"op\": \"2501038-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Jefe de la Oficina de Tecnologías de la Información y Comunicación, dependiente de la Secretaría de Planificación Estratégica del Ministerio de Educación\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/7jYxwx3S4qkBQKOazJNMrv/*/2501038-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/7jYxwx3S4qkBQKOazJNMrv/*/2501038-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/7jYxwx3S4qkBQKOazJNMrv/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2501038-1_preview.jpg\"}]}"
+}

@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2501753-1",
+ "retrieved_at": "2026-11-10T22:57:12Z",
+ "sha256": "28c281e51e9e2402003650e668ffa0f0babd888db8cf0c700ed5006da83db1b4",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2501753-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2501753-1\": \"Designan representantes titular y alterno, respectivamente, del Ministerio de Transportes y Comunicaciones ante el Consejo Nacional de Protección del Consumidor\\n Designan Asesor II del Despacho Ministerial\\n Resolución Ministerial \\n N° 196-2026-MINEDU \\n Lima, 31 de marzo de 2026 \\n CONSIDERANDO: \\n Que, se encuentra vacante el cargo de ASESOR II del Despacho Ministerial del Ministerio de Educación; \\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente; \\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU; \\n SE RESUELVE: \\n Artículo Único.- Designar a la señora KARLA MARIA DANERI PREIS, en el cargo de ASESOR II del Despacho Ministerial del Ministerio de Educación. \\n Regístrese, comuníquese y publíquese. \\n MARÍA ESTHER CUADROS ESPINOZA \\n Ministra de Educación \\n 2501753-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260401\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 196-2026-MINEDU\", \"op\": \"2501753-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Asesor II del Despacho Ministerial \", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/B-vFplrV4zJ8q5GskiUK6E/*/2501753-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/B-vFplrV4zJ8q5GskiUK6E/*/2501753-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/B-vFplrV4zJ8q5GskiUK6E/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2501753-1_preview.jpg\"}]}"
+}

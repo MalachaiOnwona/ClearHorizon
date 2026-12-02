@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2026-2026-D.json, retrieved 2026-11-10T21:51:15Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:15Z",
+ "sha256": "fa24ea656ca218e2bdf9f358874b8165f9f6ab066413bc46b4f0287af6ac6853",
+ "available_on": "2026-08-20",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2026",
+  "id": "2026-D-79",
+  "split_from": "bill_list-2026-2026-D.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Meneses Crispin, Ángel Renato; Marcelo Salazar, José Miguel; Holguín Loaiza, César Augusto; Arminta Valencia, Marleny Bibiana; Colchado Huamani, Harvey Julio; Buitrón Martínez, Freshman; Sonco Villanueva, Helard Bladimir; Muedas Balbiese, César Augusto; Huilca Flores, Indira Isabel\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Cámara de Diputados\", \"fecPresentacion\": \"2026-08-20T00:00:00.000-05:00\", \"perParId\": 2026, \"pleyNum\": 79, \"proyectoLey\": \"00079-2026-2031-CD\", \"rowsTotal\": 7, \"titulo\": \"PROPOSICIÓN LEGISLATIVA QUE CREA EL SISTEMA NACIONAL DE BECAS (SNAB).\"}], \"chamber\": \"D\", \"period\": 2026, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

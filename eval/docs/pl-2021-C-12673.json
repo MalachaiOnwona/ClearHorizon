@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "ecb870d0bc0288967ca7b2e47faa01364f7f89dcb7b5836f66818d62842a6c6d",
+ "available_on": "2025-10-03",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-12673",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Cerrón Rojas, Waldemar José; Cruz Mamani, Flavio; Agüero Gutiérrez, María Antonieta; Gonza Castillo, Américo; Portalatino Ávalos, Kelly Roxana; Mita Alanoca, Isaac\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-10-03T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 12673, \"proyectoLey\": \"12673/2025-CR\", \"rowsTotal\": 8, \"titulo\": \"PROYECTO DE LEY QUE MODIFICA LA LEY 29837, LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO. A FIN DE GARANTIZAR EL USO EQUITATIVO Y EFICIENTE DEL FINANCIAMIENTO DEL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO\\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

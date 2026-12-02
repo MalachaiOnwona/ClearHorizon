@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "88af78bdf7acd4954bc1746c5a45203497292581dc6af811579eebc1544291c3",
+ "available_on": "2025-05-13",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-11133",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Herrera Medina, Noelia Rossvith; Muñante Barrios, Alejandro; Ciccia Vásquez, Miguel Ángel; Zeballos Aponte, Jorge Arturo; Jáuregui Martínez de Aguayo, María de los Milagros Jackeline; Medina Minaya, Esdras Ricardo\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"Orden del Día\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-05-13T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 11133, \"proyectoLey\": \"11133/2024-CR\", \"rowsTotal\": 41, \"titulo\": \"LEY QUE CREA LA BECA PNP PARA LOS JÓVENES CON ALTO RENDIMIENTO ACADÉMICO Y DE BAJOS RECURSOS\\n\\n\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

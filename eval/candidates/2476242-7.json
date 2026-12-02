@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2476242-7",
+ "retrieved_at": "2026-11-10T22:45:09Z",
+ "sha256": "c4a48a48cfabd308b05d6eef6a854fbcf477e774d6477f8f3b790842bccbef06",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2476242-7",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2476242-7\": \"Aceptan renuncia de Vocal de la Sala Especializada en Eliminación de Barreras Burocráticas del Tribunal de Defensa de la Competencia y de la Protección de la Propiedad Intelectual del INDECOPI\\n Aceptan renuncia de Viceministro de Promoción del Empleo y Capacitación Laboral\\n RESOLUCIÓN SUPREMA\\n Nº 002-2026-TR\\n Lima, 12 de enero de 2026\\n CONSIDERANDO:\\n Que, mediante Resolución Suprema Nº 017-2025-TR se designó al señor EDGAR AUBERTO QUISPE REMON, en el cargo de Viceministro de Promoción del Empleo y Capacitación Laboral del Ministerio de Trabajo y Promoción del Empleo;\\n Que, el citado funcionario ha formulado su renuncia al cargo señalado en el considerando precedente, por lo que corresponde aceptar la misma;\\n De conformidad con lo dispuesto por la Ley Nº 29158, Ley Orgánica del Poder Ejecutivo; la Ley Nº 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y la Ley Nº 29381, Ley de Organización y Funciones del Ministerio de Trabajo y Promoción del Empleo;\\n SE RESUELVE:\\n Artículo 1 .- Aceptar la renuncia formulada por el señor EDGAR AUBERTO QUISPE REMON al cargo de Viceministro de Promoción del Empleo y Capacitación Laboral del Ministerio de Trabajo y Promoción del Empleo, dándosele las gracias por los servicios prestados.\\n Artículo 2 .- La presente Resolución Suprema es refrendada por el Ministro de Trabajo y Promoción del Empleo. \\n Regístrese, comuníquese y publíquese.\\n JOSÉ ENRIQUE JERÍ ORÉ\\n Presidente de la República\\n OSCAR FAUSTO FERNÁNDEZ CÁCERES\\n Ministro de Trabajo y Promoción del Empleo\\n 2476242-7\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"TRABAJO Y PROMOCION DEL EMPLEO\", \"fechaPublicacion\": \"20260113\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2476242-7\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2076\", \"sumilla\": \"Aceptan renuncia de Viceministro de Promoción del Empleo y Capacitación Laboral\", \"tipoDispositivo\": \"RESOLUCION SUPREMA\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/Cd2OXVDzKvKAmC_dPimuo0/*/2476242-7.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/Cd2OXVDzKvKAmC_dPimuo0/*/2476242-7_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/Cd2OXVDzKvKAmC_dPimuo0/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2476242-7_preview.jpg\"}]}"
+}

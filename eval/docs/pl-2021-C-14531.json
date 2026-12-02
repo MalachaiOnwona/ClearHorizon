@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "b2504faf9ece7ca5025edbce8769730b089f4e53da6b0cb197814e583233540a",
+ "available_on": "2026-05-05",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-14531",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Laura Rojas, Judith; Bellido Ugarte, Guido; Tello Montes, Nivardo Edgar; Paredes Castro, Francis Jhasmina; Picón Quedo, Luis Raúl; Espinoza Vargas, Jhaec Darwin\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2026-05-05T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 14531, \"proyectoLey\": \"14531/2025-CR\", \"rowsTotal\": 8, \"titulo\": \"PROYECTO DE LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS EN INTELIGENCIA ARTIFICIAL Y TECNOLOGÍAS EMERGENTES Y FORTALECE EL ROL DE PRONABEC EN LA IMPLEMENTACIÓN DE LA LEY N.º 31814\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

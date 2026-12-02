@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2478987-1",
+ "retrieved_at": "2026-11-10T22:46:18Z",
+ "sha256": "31b075ca360275edb7716bf413ae3a984a15787197597a78e21d0834e5ed5654",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2478987-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2478987-1\": \"Conforman el Grupo de Trabajo de naturaleza temporal denominado “Grupo de Trabajo para impulsar el desarrollo de los pueblos indígenas y comunidades de la cuenca del río Tigre, provincia de Loreto- Nauta, departamento de Loreto”\\n Designan Director General de la Dirección General de Gestión Descentralizada, dependiente del Despacho Viceministerial de Gestión Institucional\\n Resolución Ministerial \\n N° 029-2026-MINEDU \\n Lima, 20 de enero de 2026 \\n CONSIDERANDO: \\n Que, se encuentra vacante el cargo de Director General de la Dirección General de Gestión Descentralizada, dependiente del Despacho Viceministerial de Gestión Institucional del Ministerio de Educación; \\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente; \\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-\\n MINEDU; \\n SE RESUELVE: \\n Artículo Único.- Designar al señor GUSTAVO ALEXANDER LOPEZ QUISPE, en el cargo de Director General de la Dirección General de Gestión Descentralizada, dependiente del Despacho Viceministerial de Gestión Institucional del Ministerio de Educación. \\n Regístrese, comuníquese y publíquese. \\n JORGE EDUARDO FIGUEROA GUZMÁN \\n Ministro de Educación \\n 2478987-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260121\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 029-2026-MINEDU\", \"op\": \"2478987-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Director General de la Dirección General de Gestión Descentralizada, dependiente del Despacho Viceministerial de Gestión Institucional\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/Co4bBj1rqlNBVvTblBJM5Q/*/2478987-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/Co4bBj1rqlNBVvTblBJM5Q/*/2478987-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/Co4bBj1rqlNBVvTblBJM5Q/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2478987-1_preview.jpg\"}]}"
+}

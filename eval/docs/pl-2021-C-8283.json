@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "dba4a6713ebed1c6e9c599ab2f847e87cf94921e41d0edb839f829ac30a87212",
+ "available_on": "2024-06-27",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-8283",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Paredes Castro, Francis Jhasmina; Tello Montes, Nivardo Edgar; Alcarraz Agüero, Yorel Kira; Luna Gálvez, José León; Juárez Calle, Heidy Lisbeth; Zeballos Madariaga, Carlos Javier\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"CON DICTAMEN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2024-06-27T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 8283, \"proyectoLey\": \"08283/2023-CR\", \"rowsTotal\": 41, \"titulo\": \"LEY QUE MODIFICA LA LEY 29837, LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO, PARA ESTABLECER QUE LAS BECAS DE POSGRADO ESTÉN DIRIGIDAS A LOS ESTUDIANTES DE BAJOS RECURSOS ECONÓMICOS CON ALTO RENDIMIENTO ACADÉMICO A FIN DE PROMOVER LA INCLUSIÓN SOCIAL Y EQUIDAD\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

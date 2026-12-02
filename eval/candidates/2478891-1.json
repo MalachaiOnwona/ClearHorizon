@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2478891-1",
+ "retrieved_at": "2026-11-10T22:46:19Z",
+ "sha256": "e830b3055a14ba9bf0bb3f350a1aa7f9046bc662d6d1a03fa2065b78407a6bc1",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2478891-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2478891-1\": \"Conforman el Grupo de Trabajo de naturaleza temporal denominado “Grupo de Trabajo para impulsar el desarrollo de los pueblos indígenas y comunidades de la cuenca del río Tigre, provincia de Loreto- Nauta, departamento de Loreto”\\n Designan Directora de la Dirección de Promoción, Organización y Gestión de la Secretaría Nacional de la Juventud\\n Resolución Ministerial\\n N° 028-2026-MINEDU\\n Lima, 20 de enero de 2026\\n CONSIDERANDO: \\n Que, se encuentra vacante el cargo de Director de la Dirección de Promoción, Organización y Gestión de la Secretaría Nacional de la Juventud del Ministerio de Educación; \\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente; \\n De conformidad con lo previsto en la Ley \\nN° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-\\nMINEDU; \\n SE RESUELVE: \\n Artículo Único.- Designar a la señora MERCEDES SHIZUE MATSUNO SANCHEZ, en el cargo de Directora de la Dirección de Promoción, Organización y Gestión de la Secretaría Nacional de la Juventud del Ministerio de Educación. \\n Regístrese, comuníquese y publíquese. \\n JORGE EDUARDO FIGUEROA GUZMÁN \\n Ministro de Educación \\n 2478891-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260121\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 028-2026-MINEDU\", \"op\": \"2478891-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Directora de la Dirección de Promoción, Organización y Gestión de la Secretaría Nacional de la Juventud\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/2yMS5ahEagM9LAJkg-MD3E/*/2478891-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/2yMS5ahEagM9LAJkg-MD3E/*/2478891-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/2yMS5ahEagM9LAJkg-MD3E/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2478891-1_preview.jpg\"}]}"
+}

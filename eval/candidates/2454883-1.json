@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2454883-1",
+ "retrieved_at": "2026-11-10T22:32:53Z",
+ "sha256": "7ef8cd8ab8c19a6099be535e8b7525d6e5d8e527fe6584de3edb672a4a7c2558",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2454883-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2454883-1\": \"Dan por concluida designación de Jefa del Organismo de Estudios y Diseño de Proyectos de Inversión - OEDI\\n Designan Asesora II del Despacho Ministerial \\n Resolución Ministerial\\n N° 290-2025-VIVIENDA\\n Lima, 3 de noviembre de 2025\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Asesor/a II del Despacho Ministerial del Ministerio de Vivienda, Construcción y Saneamiento, siendo necesario designar a la persona que ejercerá dicho cargo;\\n De conformidad con lo establecido en la Ley N° 29158, Ley Orgánica del Poder Ejecutivo; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; la Ley N° 30156, Ley de Organización y Funciones del Ministerio de Vivienda, Construcción y Saneamiento; y, el Reglamento de Organización y Funciones del Ministerio de Vivienda, Construcción y Saneamiento, aprobado por el Decreto Supremo N° 010-2014-VIVIENDA, modificado por el Decreto Supremo N° 006-2015-VIVIENDA; \\n SE RESUELVE:\\n Artículo Único.- Designar a la señora CLAUDIA ROSALIA CENTURION LINO, en el cargo de Asesora II del Despacho Ministerial del Ministerio de Vivienda, Construcción y Saneamiento.\\n Regístrese, comuníquese y publíquese.\\n WILDER ALEJANDRO SIFUENTES QUILCATE\\n Ministro de Vivienda, Construcción y Saneamiento\\n 2454883-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"VIVIENDA, CONSTRUCCION Y SANEAMIENTO\", \"fechaPublicacion\": \"20251104\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 290-2025-VIVIENDA\", \"op\": \"2454883-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2081\", \"sumilla\": \"Designan Asesora II del Despacho Ministerial\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/23n7WJ2iqLw83zmLyz1Oa5/*/2454883-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/23n7WJ2iqLw83zmLyz1Oa5/*/2454883-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/23n7WJ2iqLw83zmLyz1Oa5/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2454883-1_preview.jpg\"}]}"
+}

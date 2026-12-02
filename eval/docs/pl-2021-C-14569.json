@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "85128407cf14da01da808dd4512b50cfdc3dd1a754b36f451fd7dc6fe7a5af09",
+ "available_on": "2026-05-11",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-14569",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Gutiérrez Ticona, Paul Silvio; Valer Pinto, Héctor; Medina Hermosilla, Elizabeth Sara; Zegarra Saboya, Ana Zadith; Pazo Nunura, Jose Bernardo; Zea Choquechambi, Oscar; Paredes Gonzales, Alex Antonio\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2026-05-11T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 14569, \"proyectoLey\": \"14569/2025-CR\", \"rowsTotal\": 43, \"titulo\": \"PROYECTO DE LEY QUE GARANTIZA LA EJECUCIÓN INMEDIATA, EL FINANCIAMIENTO CONTINUO Y LA PROTECCIÓN EFECTIVA DE LA BECA GENERACIÓN DEL BICENTENARIO\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

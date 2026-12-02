@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2505624-1",
+ "retrieved_at": "2026-11-10T22:59:33Z",
+ "sha256": "d43cb5df5a4849c16e2e7ca7dd7260a89687233d1ca87c3584e84306e21fafc0",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2505624-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2505624-1\": \"Aprueban el Reglamento Interno de la Comisión Especial constituida mediante la Ley N° 30254, Ley de Promoción para el uso seguro y responsable de las Tecnologías de la Información y Comunicaciones por Niños, Niñas y Adolescentes\\n Designan Directora de la Dirección de Educación Básica Especial de la Dirección General de Servicios Educativos Especializados\\n Resolución Ministerial\\n N° 221-2026-MINEDU\\n Lima, 13 de abril de 2026\\n CONSIDERANDO: \\n Que, se encuentra vacante el cargo de Director de la Dirección de Educación Básica Especial de la Dirección General de Servicios Educativos Especializados, dependiente del Despacho Viceministerial de Gestión Pedagógica del Ministerio de Educación; \\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente; \\n De conformidad con lo previsto en la Ley \\nN° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU; \\n SE RESUELVE: \\n Artículo Único.- Designar a la señora AUSMENIA VALENCIA OLIVERA, en el cargo de Directora de la Dirección de Educación Básica Especial de la Dirección General de Servicios Educativos Especializados, dependiente del Despacho Viceministerial de Gestión Pedagógica del Ministerio de Educación. \\n Regístrese, comuníquese y publíquese. \\n MARÍA ESTHER CUADROS ESPINOZA \\n Ministra de Educación \\n 2505624-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260414\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 221-2026-MINEDU\", \"op\": \"2505624-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Directora de la Dirección de Educación Básica Especial de la Dirección General de Servicios Educativos Especializados\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/66xqLOyiaq98U89pnLmXm5/*/2505624-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/66xqLOyiaq98U89pnLmXm5/*/2505624-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/66xqLOyiaq98U89pnLmXm5/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2505624-1_preview.jpg\"}]}"
+}

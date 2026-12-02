@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2026-2026-D.json, retrieved 2026-11-10T21:51:15Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:15Z",
+ "sha256": "f0bf7e042b70e5645a03c211774ef10ca1ef894aab2ee2a5d8c2d41043974dfe",
+ "available_on": "2026-09-07",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2026",
+  "id": "2026-D-152",
+  "split_from": "bill_list-2026-2026-D.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Bazán Calderón, Diego Alonso Fernando; Rocha Gallegos, Roxana María; Zeballos Aponte, Jorge Arturo; Yonz Nuñez, Mady Verónica; Krklec Torres, Frank; Yarrow Lumbreras, Norma Martina; De Paz Lancho, Leo Miguel; Yalta Sotelo, Carlos Alberto; Martínez Paitan, Paola Isabel\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Cámara de Diputados\", \"fecPresentacion\": \"2026-09-07T00:00:00.000-05:00\", \"perParId\": 2026, \"pleyNum\": 152, \"proyectoLey\": \"00152-2026-2031-CD\", \"rowsTotal\": 3, \"titulo\": \"PROPOSICIÓN LEGISLATIVA QUE CREA EL MECANISMO DE BECAS POR IMPUESTOS (BxI) PARA EL FINANCIAMIENTO DE BECAS DE EDUCACIÓN SUPERIOR\"}], \"chamber\": \"D\", \"period\": 2026, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

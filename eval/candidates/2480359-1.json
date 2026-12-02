@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2480359-1",
+ "retrieved_at": "2026-11-10T22:47:26Z",
+ "sha256": "d4c9a5910b8595156916d511037fa6c0b69d8d9ffdddc14607da3afb89572ee9",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2480359-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2480359-1\": \"Encargan funciones de Jefe de la Autoridad Nacional de Infraestructura - ANIN\\n Designan Jefa de la Oficina General de Cooperación y Asuntos Internacionales, dependiente de la Secretaría General del Ministerio de Educación\\n Resolución Ministerial\\n N° 046-2026-MINEDU\\n Lima, 23 de enero de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Jefe de la Oficina General de Cooperación y Asuntos Internacionales, dependiente de la Secretaría General del Ministerio de Educación;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar a la señora BLANCA SOLEDAD GUERRERO RODRIGUEZ, en el cargo de Jefa de la Oficina General de Cooperación y Asuntos Internacionales, dependiente de la Secretaría General del Ministerio de Educación.\\n Regístrese, comuníquese y publíquese.\\n Jorge Eduardo Figueroa Guzmán \\n Ministro de Educación\\n 2480359-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260127\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 046-2026-MINEDU\", \"op\": \"2480359-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Jefa de la Oficina General de Cooperación y Asuntos Internacionales, dependiente de la Secretaría General del Ministerio de Educación\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/7b8cquH8KEP8aohKq-lds1/*/2480359-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/7b8cquH8KEP8aohKq-lds1/*/2480359-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/7b8cquH8KEP8aohKq-lds1/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2480359-1_preview.jpg\"}]}"
+}

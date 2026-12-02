@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2499487-1",
+ "retrieved_at": "2026-11-10T22:56:01Z",
+ "sha256": "7cd72379d6c28ef4d3c4e9382a50ed4baa30b4ddcd12ad8a9b6e5035c9c97480",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2499487-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2499487-1\": \"Designan Director de Inteligencia Nacional de la Dirección Nacional de Inteligencia - DINI\\n Designan Asesor II de la Secretaría General del Ministerio\\n Resolución Ministerial\\n N° 179-2026-MINEDU\\n Lima, 24 de marzo de 2026\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de ASESOR II de la Secretaría General del Ministerio de Educación;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación, aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar a la señora MARIA GRACIA HIDALGO CHIMAYCO, en el cargo de ASESOR II de la Secretaría General del Ministerio de Educación.\\n Regístrese, comuníquese y publíquese.\\n MARÍA ESTHER CUADROS ESPINOZA\\n Ministra de Educación\\n 2499487-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260325\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 179-2026-MINEDU\", \"op\": \"2499487-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Asesor II de la Secretaría General del Ministerio\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/6XowyW4j43C8wt007NfxME/*/2499487-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/6XowyW4j43C8wt007NfxME/*/2499487-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/6XowyW4j43C8wt007NfxME/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2499487-1_preview.jpg\"}]}"
+}

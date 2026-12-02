@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "cdb427b3ccec19478df8e42a6bf135eaa27e529b65ec53489b7fae38b4deefe2",
+ "available_on": "2026-05-26",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-14673",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Arriola Tueros, José Alberto; Bellido Ugarte, Guido; Paredes Castro, Francis Jhasmina; Tello Montes, Nivardo Edgar; Espinoza Vargas, Jhaec Darwin; Laura Rojas, Judith\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2026-05-26T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 14673, \"proyectoLey\": \"14673/2025-CR\", \"rowsTotal\": 8, \"titulo\": \"PROYECTO DE LEY QUE FORTALECE A LAS UNIVERSIDADES PÚBLICAS MEDIANTE LA ASIGNACIÓN DE BECAS DE PREGRADO “BECA 18” DEL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO – PRONABEC (LEY N.° 29837)\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2026-2026-D.json, retrieved 2026-11-10T21:51:15Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:15Z",
+ "sha256": "77734ee1d313b961ab6105139009fc0d72eba497ba56db3b434dddef60029c7c",
+ "available_on": "2026-10-21",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2026",
+  "id": "2026-D-641",
+  "split_from": "bill_list-2026-2026-D.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Guillén Valencia, Héctor; Lavado Valdivia, Marino Teófilo; Zunini Yerren, Ernesto Alonzo; Isla Rojas, Azucena; Guevara Ramírez, Jessica Roxana; Perez Quispe, Jessica Sadith\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Cámara de Diputados\", \"fecPresentacion\": \"2026-10-21T00:00:00.000-05:00\", \"perParId\": 2026, \"pleyNum\": 641, \"proyectoLey\": \"00641-2026-2031-CD\", \"rowsTotal\": 7, \"titulo\": \"PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 29837, LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO, PARA FORTALECER EL ACCESO DE LOS BENEFICIARIOS DE BECA 18 A LAS UNIVERSIDADES PÚBLICAS Y OPTIMIZAR EL USO DE LOS RECURSOS PÚBLICOS.\"}], \"chamber\": \"D\", \"period\": 2026, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

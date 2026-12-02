@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "9bbdf8136301492bedadd5937af703061878f411ac57614e49acd1a992cb7a5b",
+ "available_on": "2022-02-16",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-1313",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Alva Prieto, María del Carmen; Soto Palacios, Wilson; Portero López, Hilda Marleny; Aragón Carreño, Luis Ángel; Vergara Mendoza, Elvis Hernán; Monteza Facho, Silvia María\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"Publicada en el Diario Oficial El Peruano\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2022-02-16T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 1313, \"proyectoLey\": \"01313/2021-CR\", \"rowsTotal\": 43, \"titulo\": \"Ley que declara el año 2022 como \\\"Bicentenario del Congreso de la República del Perú\\\"\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}

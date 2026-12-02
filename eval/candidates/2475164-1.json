@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2475164-1",
+ "retrieved_at": "2026-11-10T22:44:36Z",
+ "sha256": "e6df99acea12475ac819253c152807046c1b0dce732365ecdb030af20575b531",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2475164-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"EDUCACION\", \"fechaPublicacion\": \"20260109\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2475164-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Coordinador III Técnico de la Dirección de Infraestructura Educativa del Proyecto Especial de Inversión Pública Escuelas Bicentenario\", \"tipoDispositivo\": \"RESOLUCION DIRECTORAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/4rtqH8oeqOkAhGfZDztzHT/*/2475164-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/4rtqH8oeqOkAhGfZDztzHT/*/2475164-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/4rtqH8oeqOkAhGfZDztzHT/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2475164-1_preview.jpg\"}]}"
+}

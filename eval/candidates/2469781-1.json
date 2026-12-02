@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469781-1",
+ "retrieved_at": "2026-11-10T22:41:03Z",
+ "sha256": "bb144be9f639e9212c43e69069697240065a2ea98cd0c23cce8ddfb35f37d062",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2469781-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MUNICIPALIDAD DE SAN ISIDRO\", \"fechaPublicacion\": \"20251220\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2469781-1\", \"paginas\": \"2\", \"rubro\": \"NL\", \"sector\": \"1371\", \"sumilla\": \"Aprueban el “Reglamento de Gestión para el Programa del Vaso de Leche\\\"\", \"tipoDispositivo\": \"DECRETO DE ALCALDIA\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/8csgAWl-aM8BnoG619Injq/*/2469781-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/8csgAWl-aM8BnoG619Injq/*/2469781-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/8csgAWl-aM8BnoG619Injq/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2469781-1_preview.jpg\"}]}"
+}

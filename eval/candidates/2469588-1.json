@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469588-1",
+ "retrieved_at": "2026-11-10T22:40:35Z",
+ "sha256": "2ea53639e773d9f8a48a28a2fcc535fb3313db2ed3dd96e8e4589a2b253575f5",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2469588-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2469588-1\": \"Aprueban modificación del Manual de Operaciones del “Programa de Desarrollo de Sistemas de Gestión de Residuos Sólidos en Zonas Prioritarias de Puno, Piura, Ancash, Tumbes, Apurímac, Ica, Huánuco, Puerto Maldonado, San Martín, Junín, Lambayeque, Loreto, Ayacucho, Amazonas, Lima y Pasco” y del “Programa de Recuperación de Áreas Degradadas por Residuos Sólidos en Zonas Prioritarias”, aprobado por R.M. Nº 203-2023-MINAM\\n Designan Directora Ejecutiva del Programa Nacional de Becas y Crédito Educativo - PRONABEC\\n Resolución Ministerial\\n N° 566-2025-MINEDU\\n Lima, 17 de diciembre de 2025\\n CONSIDERANDO:\\n Que, se encuentra vacante el cargo de Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo – PRONABEC;\\n Que, resulta necesario designar a la persona que ejercerá el cargo al que se hace referencia en el considerando precedente;\\n De conformidad con lo previsto en la Ley N° 31224, Ley de Organización y Funciones del Ministerio de Educación; la Ley N° 27594, Ley que regula la participación del Poder Ejecutivo en el nombramiento y designación de funcionarios públicos; y, el Reglamento de Organización y Funciones del Ministerio de Educación aprobado por Decreto Supremo N° 001-2015-MINEDU;\\n SE RESUELVE:\\n Artículo Único.- Designar a la señora PAOLA LILIANA LOBATON FUCHS, en el cargo de Directora Ejecutiva del Programa Nacional de Becas y Crédito Educativo - PRONABEC.\\n Regístrese, comuníquese y publíquese.\\n JORGE EDUARDO FIGUEROA GUZMÁN\\n Ministro de Educación\\n 2469588-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"EDUCACION\", \"fechaPublicacion\": \"20251218\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2469588-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Directora Ejecutiva del Programa Nacional de Becas y Crédito Educativo - PRONABEC\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/EqWeS2O4KfA9mgNtcJvs19/*/2469588-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/EqWeS2O4KfA9mgNtcJvs19/*/2469588-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/EqWeS2O4KfA9mgNtcJvs19/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2469588-1_preview.jpg\"}]}"
+}

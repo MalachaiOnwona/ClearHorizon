@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2470259-1",
+ "retrieved_at": "2026-11-10T22:41:03Z",
+ "sha256": "48bd50a8b21f27764147ed89bb47594ecf0a183ae7b733081bb70fa8e1d0efbd",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2470259-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"SALUD\", \"fechaPublicacion\": \"20251220\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"\", \"op\": \"2470259-1\", \"paginas\": \"3\", \"rubro\": \"NL\", \"sector\": \"2075\", \"sumilla\": \"Disponen la suspensión y modificación de diversos numerales de la NTS N° 234-MINSA/DIGESA-2025, Norma Sanitaria para el transporte de alimentos\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/4lo7mMFLaEvBiStbzIH9P_/*/2470259-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/4lo7mMFLaEvBiStbzIH9P_/*/2470259-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/4lo7mMFLaEvBiStbzIH9P_/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2470259-1_preview.jpg\"}]}"
+}

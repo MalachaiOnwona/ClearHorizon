@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2492730-1",
+ "retrieved_at": "2026-11-10T22:53:03Z",
+ "sha256": "ef808bff2500740c1e4e09c7c233310932de32c9f02a625576edabe1ff529b66",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2492730-1",
+  "selected_because": "random sample"
+ },
+ "body": "{\"date\": \"\", \"details\": {\"2492730-1\": \"Autorizan viaje de Ministro de Relaciones Exteriores a la República de Chile y encargan su Despacho a la Presidente del Consejo de Ministros\\n Entrada en vigor del “Acuerdo por Intercambio de Notas entre la República del Perú y Japón sobre una donación para la implementación del Programa de Desarrollo Económico y Social”\\n El “Acuerdo por Intercambio de Notas entre la República del Perú y Japón sobre una donación para la implementación del Programa de Desarrollo Económico y Social”, formalizado mediante el intercambio de la Nota (S/N) de la Embajada del Japón y la Nota RE (MIN) N° 6-18/55, del Ministerio de Relaciones Exteriores, ambas de fecha 8 de agosto de 2025, y ratificado mediante el Decreto Supremo N° 008-2026-RE, de 26 de febrero de 2026, entrará en vigor el 9 de marzo de 2026.\\n 2492730-1\"}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE RELACIONES EXTERIORES\", \"fechaPublicacion\": \"20260305\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"Entrada en vigor Acuerdo Perú - Japón (donación)\", \"op\": \"2492730-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"7816\", \"sumilla\": \"Entrada en vigor del \\\"Acuerdo por Intercambio de Notas entre la República del Perú y Japón sobre una donación para la implementación del Programa de Desarrollo Económico y Social\\\"\", \"tipoDispositivo\": \"CONVENIO\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/6-7GiGMN4aE89psh_6dajm/*/2492730-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/6-7GiGMN4aE89psh_6dajm/*/2492730-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/6-7GiGMN4aE89psh_6dajm/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2492730-1_preview.jpg\"}]}"
+}

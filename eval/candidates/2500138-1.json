@@ -1,0 +1,15 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: recorded snapshot of an official El Peruano norm, collected by scripts/collect_eval.jac. Not live data.",
+ "source_key": "elperuano",
+ "url": "https://busquedas.elperuano.pe/dispositivo/NL/2500138-1",
+ "retrieved_at": "2026-11-10T22:56:26Z",
+ "sha256": "95d7447a73eb52a90686189e58f10099b3f438d7299f5db326ee0afb5ef207b8",
+ "available_on": "",
+ "content_type": "application/json; kind=gazette_day",
+ "meta": {
+  "kind": "gazette_day",
+  "id": "2500138-1",
+  "selected_because": "term match"
+ },
+ "body": "{\"date\": \"\", \"details\": {}, \"hits\": [{\"_pub\": \"NL\", \"clasificacion1\": null, \"clasificacion2\": null, \"distributor\": \"MINISTERIO DE EDUCACION\", \"fechaPublicacion\": \"20260327\", \"full\": false, \"nombreDispositivo\": null, \"numeroDispositivo\": \"N° 185-2026-MINEDU\", \"op\": \"2500138-1\", \"paginas\": \"1\", \"rubro\": \"NL\", \"sector\": \"2070\", \"sumilla\": \"Designan Director Ejecutivo del Programa Nacional de Becas y Crédito Educativo – PRONABEC\", \"tipoDispositivo\": \"RESOLUCION MINISTERIAL\", \"tipoPublicacion\": \"NL\", \"urlPDF\": \"/api/archivo/file/61lL1CE8475BZoPEc5JrQL/*/2500138-1.PDF\", \"urlPortada\": \"/api/archivo/thumbnail/61lL1CE8475BZoPEc5JrQL/*/2500138-1_thumb.jpg\", \"urlPreview\": \"/api/archivo/preview/61lL1CE8475BZoPEc5JrQL/previews/maxWidth_1600_maxHeight_1600_page_0.jpg/*/2500138-1_preview.jpg\"}]}"
+}

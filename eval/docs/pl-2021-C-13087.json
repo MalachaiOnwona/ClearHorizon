@@ -1,0 +1,16 @@
+{
+ "FIXTURE": "EVAL DOCUMENT: one bill split out of a recorded Congress API response (bill_list-2021-2021-C.json, retrieved 2026-11-10T21:51:18Z). Not live data.",
+ "source_key": "congreso",
+ "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+ "retrieved_at": "2026-11-10T21:51:18Z",
+ "sha256": "ce108bf1b4eb086803bce9650c1edaafdb26d630d11de55065abd194ff0cdbcb",
+ "available_on": "2025-11-05",
+ "content_type": "application/json; kind=bill_list",
+ "meta": {
+  "kind": "bill_list",
+  "year": "2021",
+  "id": "2021-C-13087",
+  "split_from": "bill_list-2021-2021-C.json"
+ },
+ "body": "{\"bills\": [{\"autores\": \"Zegarra Saboya, Ana Zadith; Morante Figari, Jorge Alberto; Valer Pinto, Héctor; Zea Choquechambi, Oscar; Azurín Loayza, Alfredo; Medina Hermosilla, Elizabeth Sara; Pazo Nunura, Jose Bernardo; Gutiérrez Ticona, Paul Silvio; Paredes Gonzales, Alex Antonio\", \"codTipoParl\": \"C\", \"codTipoParlActual\": \"C\", \"desEstado\": \"EN COMISIÓN\", \"desProponente\": \"Congreso\", \"fecPresentacion\": \"2025-11-05T00:00:00.000-05:00\", \"perParId\": 2021, \"pleyNum\": 13087, \"proyectoLey\": \"13087/2025-CR\", \"rowsTotal\": 41, \"titulo\": \"PROYECTO DE LEY QUE MODIFICA LA LEY 29837, LEY QUE CREA EL PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO, SOBRE EL MÉTODO DE CÁLCULO DEL COSTO DE BECAS Y BECARIOS PARA EL PROGRAMA BECA 18\"}], \"chamber\": \"C\", \"period\": 2021, \"terms\": [\"beca\", \"pronabec\", \"bicentenario\"]}"
+}
