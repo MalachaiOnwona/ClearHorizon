@@ -47,7 +47,7 @@ def:pub AlertsPage -> JsxElement {
             <h1>Alerts</h1>
             <p className="muted">Every warning the monitor raised, newest first, with the evidence and the official channel behind it.</p>
             <div className="chips">
-                <button className={"chip" + (" is-on" if mode == "replay" else "")} onClick={lambda { pick_mode("replay"); }}>Replay alerts</button>
+                <button className={"chip" + (" is-on" if mode == "replay" else "")} onClick={lambda { pick_mode("replay"); }}>Replay 2026</button>
                 <button className={"chip" + (" is-on" if mode == "live" else "")} onClick={lambda { pick_mode("live"); }}>Live alerts</button>
             </div>
         </div>

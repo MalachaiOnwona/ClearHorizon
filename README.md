@@ -4,8 +4,9 @@ An early-warning civic monitor: it watches official decrees, legislative motions
 public budget, and alerts a person when a decision threatens their plans, with
 actionable next steps. It runs in two modes:
 
-- **replay** walks **the Anthony case**, a reconstruction of the 2025 omission of PRONABEC's
-  Beca Generación del Bicentenario funding, as it stood on any date in 2024–2025;
+- **replay** walks **Anthony's real 2026 story**: the Beca Generación del Bicentenario 2026
+  call that did not open in the spring and opened late with 20 places, as the official
+  record stood on any date from December 2025 to today;
 - **live** fetches today's publications from the real official channels (El Peruano,
   gob.pe for PRONABEC and MEF, Congreso) and reads those.
 
@@ -15,7 +16,7 @@ Built in Jac on diffwalker's layout: three apps over one shared `core/`.
 jac.toml            apps: web (server + browser UI), mobile (mobUI), cli
 core/graph.jac      nodes + typed edges (User, Topic, GovernmentSource, SourceDocument,
                     Alert, ActionableNextStep, ScanRun) on the public commons (root.shared)
-core/replay.jac     the historical replay set for the Anthony case
+core/replay.jac     the replay set: Anthony's 2026 story (real bills, decree, PRONABEC call)
 core/analysis.jac   budget_delta (deterministic) + assess_budget_impact / plan_next_steps (by llm)
 core/monitor.jac    HorizonScan + SourceSweep walkers, seeding, fetch_new_documents (live hook),
                     @schedule AutonomousMonitor (6 h)
@@ -40,11 +41,13 @@ jac run web                                     # App: http://localhost:8000  (A
 
 Open the Monitor page, pick a replay date and press **Run the walker**:
 
-| Replay as of | What the walker finds |
+| Replay as of | What the walker finds (rules only) |
 |---|---|
-| Jun 2024 | No FY2025 budget yet: clear |
-| Sep 2024 | 2025 budget bill has no new-award line: **CRITICAL**, 191 days before the call was due to open |
-| Dec 2024 | Enacted law confirms it |
+| Dec 2025 | Three Beca 18 bills: **WATCH**, 243 days before the Fall 2026 term |
+| May 2026 | No call in the usual March–April window, and PL 14569/2025-CR asks for its "ejecución inmediata": **WARNING**, 108 days before the term |
+| Sep 2026 | The call opens late with 20 places (150 in 2025): **WARNING**; next step: apply before 13 Nov |
+| Nov 2026 | Same evidence; next step: 8 days left to apply |
+| Today | Applications closed; next step: results on 15 Dec 2026 |
 
 Switch the Monitor page to **Live sources** and press **Run the walker** to fetch and read
 today's publications instead. The Alerts page has the same Replay / Live switch.
@@ -52,7 +55,7 @@ today's publications instead. The Alerts page has the same Replay / Live switch.
 Command line:
 
 ```bash
-jac run cli -- scan --as-of 2024-09-05      # replay (default mode)
+jac run cli -- scan --as-of 2026-05-15      # replay (default mode)
 jac run cli -- scan --mode live             # fetch the official channels, then walk them
 jac run cli -- fetch                        # live fetch only: attach new documents, print each one
 jac run cli -- docs --live                  # what live documents the graph holds
@@ -120,10 +123,11 @@ presentation if a tick could interrupt the replay demo. Static schedules are dis
 
 ## Caveats
 
-- **Replay data is illustrative.** Replay soles figures and several document details are
-  reconstructions (`provenance = "replay"`); the named instruments (Ley N° 31953, Ley N° 32185) and
-  the portals linked are the real channels. Verify the figures against MEF Consulta Amigable before
-  quoting them.
+- **Replay documents are real, summarised.** The bills, the decree and the PRONABEC call are real
+  publications with their official links; their short Spanish excerpts are written for the replay
+  (`provenance = "replay"`). One step is illustrative and labelled so: the March–April window
+  passing with no call, which is an absence rather than a document. The 2025 figure of 150 places
+  comes from the person's account and has not been checked against an official 2025 document.
 - **Live fetching is active, but live documents carry no budget figures.** The live documents are
   real publications, but no channel publishes a programme's budget line in a form the adapters can
   parse (MEF's Consulta Amigable is an interactive form app), so they have `amount_pen = -1`. The
@@ -134,7 +138,7 @@ presentation if a tick could interrupt the replay demo. Static schedules are dis
   gob.pe through its HTML listings and Congreso through the JSON API its portal uses. None of
   these is a documented, versioned API: a redesign can break an adapter. It then fails cleanly
   (reported, scan continues), and the fix belongs in `core/adapters.py`.
-- **The demo persona is still the 2025 case.** Live scans analyse current publications against
-  Anthony's Fall 2025 plan and the FY2025 watch. For live alerts about a current plan, edit
-  `USER_SEED` / `TOPIC_SEED` in `core/replay.jac` (they are seeded once, on an empty graph).
+- **The demo persona is Anthony's 2026 plan.** `USER_SEED` in `core/replay.jac` is seeded once, on
+  an empty graph; edit the plan on the Watches page instead. The replay watch is paused, so live
+  scans skip it; create a separate watch on the Watches page for live alerts.
 - Endpoints are `def:pub` on the shared graph (one demo persona). Per-user watches are a `def:protect` change.

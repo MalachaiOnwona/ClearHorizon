@@ -147,8 +147,8 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
             <Field label="Responsible agency" hint="Named in the next steps (information requests, complaints).">
                 <input value={agency} onChange={lambda (e: ChangeEvent) { agency = e.target.value; }}/>
             </Field>
-            <Field label="Key date" hint="When the call opens or your plan needs it (YYYY-MM-DD). Alerts count the days of warning to it.">
-                <input value={expected_open} placeholder="2026-03-15" onChange={lambda (e: ChangeEvent) { expected_open = e.target.value; }}/>
+            <Field label="Key date" hint="When this program should act: a call opens, a payment is due, a law takes effect (YYYY-MM-DD). Alerts count the days of warning to it.">
+                <input value={expected_open} placeholder="2027-04-30" onChange={lambda (e: ChangeEvent) { expected_open = e.target.value; }}/>
             </Field>
             <Field label="Fiscal year" hint="The budget year your plan depends on.">
                 <input value={watch_year} inputMode="numeric" onChange={lambda (e: ChangeEvent) { watch_year = e.target.value; }}/>
@@ -233,7 +233,7 @@ def PersonForm(person: PersonView, on_saved: any) -> JsxElement {
         <Field label="Your plan" hint="What you are trying to achieve and what it depends on.">
             <textarea rows={4} value={plan} onChange={lambda (e: ChangeEvent) { plan = e.target.value; saved = False; }}></textarea>
         </Field>
-        <Field label="Plan deadline" hint="YYYY-MM-DD">
+        <Field label="Plan deadline" hint="When you personally need it, for all your watches (YYYY-MM-DD).">
             <input value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
         </Field>
         <div className="form-actions">
@@ -405,7 +405,7 @@ def:pub WatchesPage -> JsxElement {
                     <textarea
                         className="ask"
                         rows={2}
-                        placeholder="e.g. I am interested in Beca Generación del Bicentenario 2026"
+                        placeholder="e.g. Beca Generación del Bicentenario 2027, or: will Congress cut teachers' salaries?"
                         value={request}
                         onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
                     ></textarea>

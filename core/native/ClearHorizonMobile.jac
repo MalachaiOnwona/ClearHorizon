@@ -83,7 +83,7 @@ def:pub ClearHorizonMobile -> JsxElement {
         trail: list[any] = [],
         cursor: int = 0,
         running: bool = False,
-        as_of: str = "2024-09-05",
+        as_of: str = "2026-05-15",
         message: str = "";
 
     async def reload {
@@ -218,7 +218,7 @@ def:pub ClearHorizonMobile -> JsxElement {
                 (<AlertBody a={alert}/>) if alert else (
                     <View style={styles.card}>
                         <Text style={styles.h2}>No alert</Text>
-                        <Text style={styles.muted}>Nothing threatens the plan yet. Replay "Sep 2024" on the Walk tab.</Text>
+                        <Text style={styles.muted}>Nothing threatens the plan yet. Replay "May 2026" on the Walk tab.</Text>
                     </View>
                 )
             ) if tab == "alert" else <View/>}
