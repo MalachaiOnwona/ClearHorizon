@@ -119,54 +119,79 @@ def node_view(n: any) -> dict[str, any] {
     return {"id": "root", "type": "root", "label": "ClearHorizon", "sub": "system core"};
 }
 
-"""Copy the demo watch's profile onto a seeded topic stored before topics had one."""
-def backfill_seed_profile(t: Topic) {
-    if t.id != TOPIC_SEED["id"] or t.institutions or t.sector {
-        return;
+"""The 2024-25 reconstruction that earlier versions seeded (removed: the replay is now
+Anthony's real 2026 story)."""
+glob LEGACY_TOPIC_ID: str = "t-bgb-2025";
+
+"""Delete the 2024-25 demo watch from a graph stored by an earlier version: its alerts and
+next steps, its sources and their documents, the watch itself, and the scan runs of the
+old replay. Runs once: afterwards the watch is gone. Returns how many nodes it removed."""
+def remove_legacy_replay -> int {
+    old = [t for t in all_topics() if t.id == LEGACY_TOPIC_ID];
+    if not old {
+        return 0;
     }
-    t.origin = "seed";
-    t.description = TOPIC_SEED["description"];
-    t.institutions = list(TOPIC_SEED["institutions"]);
-    t.sector = TOPIC_SEED["sector"];
-    t.gazette_query = TOPIC_SEED["gazette_query"];
-    t.also_match = list(TOPIC_SEED["also_match"]);
-    t.threat_terms = list(TOPIC_SEED["threat_terms"]);
-    t.budget_line = TOPIC_SEED["budget_line"];
+    removed = 0;
+    for t in old {
+        for a in topic_alerts(t) {
+            for st in alert_steps(a) {
+                del st;
+                removed += 1;
+            }
+            del a;
+            removed += 1;
+        }
+        for src in topic_sources(t) {
+            for d in source_documents(src) {
+                del d;
+                removed += 1;
+            }
+            del src;
+            removed += 1;
+        }
+        del t;
+        removed += 1;
+    }
+    for r in [commons()->:Ran:->][?:ScanRun] {
+        if r.mode == "replay" or r.mode == "replay2026" {
+            del r;
+            removed += 1;
+        }
+    }
+    log.info("removed the 2024-25 replay watch (%d nodes)", removed);
+    return removed;
 }
 
-"""Build the Anthony-case graph on the commons the first time anything looks at it."""
-def ensure_seed -> bool {
-    if users() {
-        for t in all_topics() {
-            backfill_seed_profile(t);
+"""Delete what the short-lived `replay2026` mode left behind (alerts, their next steps and
+scan runs): that replay is now the `replay` mode, and its old alerts would never show."""
+def remove_replay2026_leftovers -> int {
+    removed = 0;
+    for t in all_topics() {
+        for a in topic_alerts(t) {
+            if a.mode == "replay2026" {
+                for st in alert_steps(a) {
+                    del st;
+                    removed += 1;
+                }
+                del a;
+                removed += 1;
+            }
         }
-        return False;
     }
-    c = commons();
-    u = User(
-        id=USER_SEED["id"],
-        name=USER_SEED["name"],
-        country=USER_SEED["country"],
-        profile=USER_SEED["profile"],
-        plan=USER_SEED["plan"],
-        plan_deadline=USER_SEED["plan_deadline"]
-    );
-    c +>:HasUser:+> u;
-    t = Topic(
-        id=TOPIC_SEED["id"],
-        title=TOPIC_SEED["title"],
-        kind=TOPIC_SEED["kind"],
-        jurisdiction=TOPIC_SEED["jurisdiction"],
-        program=TOPIC_SEED["program"],
-        agency=TOPIC_SEED["agency"],
-        keywords=list(TOPIC_SEED["keywords"]),
-        watch_year=int(TOPIC_SEED["watch_year"]),
-        expected_open=TOPIC_SEED["expected_open"],
-        origin="seed",
-        created=now()
-    );
-    backfill_seed_profile(t);
-    u +>:Watches:+> t;
+    for r in [commons()->:Ran:->][?:ScanRun] {
+        if r.mode == "replay2026" {
+            del r;
+            removed += 1;
+        }
+    }
+    if removed {
+        log.info("removed %d leftover replay2026 node(s)", removed);
+    }
+    return removed;
+}
+
+"""Attach the replay set (sources and their documents, provenance "replay") to a topic."""
+def seed_replay_documents(t: Topic) {
     by_id: dict[str, GovernmentSource] = {};
     for s in SOURCE_SEED {
         src = GovernmentSource(
@@ -196,6 +221,106 @@ def ensure_seed -> bool {
         );
         by_id[d["source"]] +>:Published:+> doc;
     }
+}
+
+"""Give the person the replay watch, Anthony's real 2026 story, if they lack it (else bring
+it in step with core/replay.jac). It is paused so live scans never walk it; only replay
+scans do."""
+def ensure_replay_watch(u: User) -> bool {
+    have = [t for t in all_topics() if t.id == TOPIC_SEED["id"]];
+    if have {
+        sync_replay_watch(have[0]);
+        return False;
+    }
+    spec = TOPIC_SEED;
+    t = Topic(
+        id=spec["id"],
+        title=spec["title"],
+        kind=spec["kind"],
+        jurisdiction=spec["jurisdiction"],
+        program=spec["program"],
+        agency=spec["agency"],
+        keywords=list(spec["keywords"]),
+        watch_year=int(spec["watch_year"]),
+        expected_open=spec["expected_open"],
+        origin="seed",
+        active=False,
+        description=spec["description"],
+        institutions=list(spec["institutions"]),
+        sector=spec["sector"],
+        gazette_query=spec["gazette_query"],
+        also_match=list(spec["also_match"]),
+        threat_terms=list(spec["threat_terms"]),
+        budget_line=spec["budget_line"],
+        created=now()
+    );
+    u +>:Watches:+> t;
+    seed_replay_documents(t);
+    return True;
+}
+
+"""Keep a stored replay watch in step with core/replay.jac: the topic's profile and each
+document's text, adding documents that are new there. Alerts and the person's edits to
+their own plan are left alone."""
+def sync_replay_watch(t: Topic) {
+    spec = TOPIC_SEED;
+    t.expected_open = spec["expected_open"];
+    t.description = spec["description"];
+    t.threat_terms = list(spec["threat_terms"]);
+    t.keywords = list(spec["keywords"]);
+    t.also_match = list(spec["also_match"]);
+    srcs = {s.id: s for s in topic_sources(t)};
+    for d in DOCUMENT_SEED {
+        src = srcs.get(d["source"]);
+        if src is None {
+            continue;
+        }
+        found = [x for x in source_documents(src) if x.id == d["id"]];
+        if found {
+            x = found[0];
+            x.ref = d["ref"];
+            x.title = d["title"];
+            x.published = d["published"];
+            x.excerpt = d["excerpt"];
+            x.url = d["url"];
+        } else {
+            src +>:Published:+> SourceDocument(
+                id=d["id"],
+                kind=d["kind"],
+                ref=d["ref"],
+                title=d["title"],
+                published=d["published"],
+                fiscal_year=int(d["fiscal_year"]),
+                line_item=d["line_item"],
+                amount_pen=float(d["amount_pen"]),
+                excerpt=d["excerpt"],
+                url=d["url"],
+                provenance="replay"
+            );
+        }
+    }
+}
+
+"""Build the person and the replay watch on the commons the first time anything looks at
+it; on a graph from an earlier version, swap the 2024-25 watch for the 2026 one."""
+def ensure_seed -> bool {
+    if users() {
+        remove_legacy_replay();
+        remove_replay2026_leftovers();
+        ensure_replay_watch(users()[0]);
+        return False;
+    }
+    c = commons();
+    u = User(
+        id=USER_SEED["id"],
+        name=USER_SEED["name"],
+        country=USER_SEED["country"],
+        profile=USER_SEED["profile"],
+        plan=USER_SEED["plan"],
+        plan_deadline=USER_SEED["plan_deadline"]
+    );
+    c +>:HasUser:+> u;
+    ensure_replay_watch(u);
     return True;
 }
 
@@ -231,13 +356,13 @@ def reset_replay(mode: str = "") -> int {
     return removed;
 }
 
-"""Which topics a scan in `mode` walks: replay walks the demo watch (the only one with a
-historical replay set); live walks every active watch."""
+"""Which topics a scan in `mode` walks: replay walks the replay watch (Anthony's 2026
+story, the only one with a replay set); live walks every active watch."""
 def scans_topic(t: Topic, mode: str) -> bool {
     if mode == "live" {
         return t.active;
     }
-    return t.origin == "seed";
+    return t.id == TOPIC_SEED["id"];
 }
 
 def scanned_topics(mode: str) -> list[Topic] {
@@ -757,29 +882,26 @@ walker:priv HorizonScan {
                 + str(delta.current_year) + " " + soles(delta.current_amount) + " (" + str(delta.change_pct) + "%)"
                 if delta.has_current
                 else (
-                    "Budget diff: live documents carry no extracted figures; " + str(len(sweep.read)) + " publication(s) go to the analysis as text"
-                    if self.mode == "live"
-                    else "Budget diff: no FY" + str(here.watch_year) + " budget published yet"
+                    "Budget diff: the documents carry no extracted figures; " + str(len(sweep.read)) + " publication(s) go to the analysis as text"
                 )
             ),
             self.user_id,
             "Watches"
         );
-        signals = text_signals(sweep.read, topic_terms(here), list(here.threat_terms));
-        if self.mode == "live" {
-            self.announce(
-                here,
-                "analyze",
-                (
-                    "Text rules: " + str(len(signals)) + " publication(s) name the topic with a threat phrase - top: "
-                    + signal_line(signals[0])[:150]
-                    if signals
-                    else "Text rules: no publication about the topic contains a threat phrase"
-                ),
-                self.user_id,
-                "Watches"
-            );
-        }
+        # the replay set is real publications summarised as text, read like live documents
+        signals = text_signals(sweep.read, topic_terms(here), list(here.threat_terms), True);
+        self.announce(
+            here,
+            "analyze",
+            (
+                "Text rules: " + str(len(signals)) + " publication(s) name the topic with a threat phrase - top: "
+                + signal_line(signals[0])[:150]
+                if signals
+                else "Text rules: no publication about the topic contains a threat phrase"
+            ),
+            self.user_id,
+            "Watches"
+        );
         if self.use_llm and llm_ready() {
             self.announce(here, "analyze", "Asking the model what this means for " + self.person.split(" - ")[0] + "'s plan (by llm)", self.user_id, "Watches");
         }
@@ -808,21 +930,52 @@ walker:priv HorizonScan {
         }
         # same evidence -> same alert: the budget line, else the strongest rule signal
         evidence_key = delta.current_ref or (signals[0].ref if signals else "-");
+        if self.mode == "replay" {
+            # one alert per replay date, so each moment of the story gets its own next steps
+            evidence_key = evidence_key + "@" + self.as_of;
+        }
         fingerprint = ("live:" if self.mode == "live" else "") + here.id + ":" + level + ":" + evidence_key;
-        existing = [a for a in topic_alerts(here) if a.fingerprint == fingerprint];
+        existing = [a for a in topic_alerts(here) if a.fingerprint == fingerprint and a.mode == self.mode];
+        # what the next steps were written for: the plan and this watch's concern and dates
+        context = self.plan + " | " + self.plan_deadline + " | " + (here.description or here.title) + " | " + here.expected_open;
+        # the cited documents and their links, in the same order (refs[i] <-> urls[i])
+        refs = [r for r in assessment.cited_refs if r in sweep.refs] or assessment.cited_refs;
+        urls: list[str] = [];
+        for r in refs {
+            if r in sweep.refs {
+                u_ = sweep.urls[sweep.refs.index(r)];
+                if u_ not in urls {
+                    urls.append(u_);
+                }
+            }
+        }
         if existing {
             alert = existing[0];
             alert.updated = now();
             alert.as_of = self.as_of;
-            self.announce(alert, "enter", "Alert already raised for this evidence; refreshing it", here.id, "Raised");
-        } else {
-            refs = [r for r in assessment.cited_refs if r in sweep.refs] or assessment.cited_refs;
-            urls: list[str] = [];
-            for (i, r) in enumerate(sweep.refs) {
-                if r in refs and sweep.urls[i] not in urls {
-                    urls.append(sweep.urls[i]);
-                }
+            # same evidence, fresh judgment: keep the alert but take the new analysis, unless
+            # a rules-only scan would overwrite text the model wrote
+            refresh = author == "llm" or alert.analyzed_by != "llm";
+            if refresh {
+                alert.headline = assessment.headline;
+                alert.summary = assessment.summary;
+                alert.evidence = assessment.evidence;
+                alert.source_refs = refs;
+                alert.source_urls = urls;
+                alert.confidence = assessment.confidence;
+                alert.analyzed_by = author;
             }
+            # the plan changed since the next steps were written: write them again
+            if refresh and alert.plan_seen != context {
+                for st in alert_steps(alert) {
+                    del st;
+                }
+                alert.plan_seen = context;
+                self.announce(alert, "enter", "Alert already raised for this evidence; next steps rewritten for the changed plan or watch", here.id, "Raised");
+            } else {
+                self.announce(alert, "enter", "Alert already raised for this evidence; updated with the new analysis", here.id, "Raised");
+            }
+        } else {
             alert = Alert(
                 id=new_id("alert"),
                 topic_id=here.id,
@@ -844,7 +997,8 @@ walker:priv HorizonScan {
                 analyzed_by=author,
                 created=now(),
                 updated=now(),
-                mode=self.mode
+                mode=self.mode,
+                plan_seen=context
             );
             here +>:Raised:+> alert;
             u = find_user(self.user_id);

@@ -1,8 +1,7 @@
 import threading;
 import time;
 
-"""In-process event log behind the `live` stream (diffwalker's core/live.jac, minus the
-per-user split: ClearHorizon's graph is the public commons, so every screen sees every
+"""In-process event log behind the `live` stream, with no per-user split: ClearHorizon's graph is the public commons, so every screen sees every
 scan, including the autonomous ones the scheduler starts).
 
 The log lives in this process, which is why jac.toml pins `[serve.workers] count = 1`.

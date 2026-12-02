@@ -31,6 +31,6 @@ with entry {
     load_env();
     # A scan writes its ScanRun first and then commits alerts after model calls.
     # Jac's optimistic read-only unit tier could replay a long writer from the top
-    # (every model call and every streamed step again); like diffwalker, opt out.
+    # (every model call and every streamed step again), so opt out.
     os.environ.setdefault("JAC_DB_RO_UNITS", "0");
 }

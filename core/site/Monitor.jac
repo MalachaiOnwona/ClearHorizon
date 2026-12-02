@@ -23,7 +23,10 @@ import from core.site.plain {
 }
 
 """The person's Overview choices, kept outside the component so they survive switching tabs."""
-glob PREFS: dict[str, any] = {"mode": "replay", "as_of": "2024-09-05", "pace": 0.7, "use_llm": True};
+glob PREFS: dict[str, any] = {"mode": "replay", "as_of": "2026-05-15", "pace": 0.7, "use_llm": True};
+
+"""The date the example starts on: the moment the story turns (May 2026)."""
+glob DEFAULT_AS_OF: dict[str, str] = {"replay": "2026-05-15"};
 
 """What one live step means, in plain words. The server's own message stays as the detail."""
 def step_title(phase: str, ntype: str, label: str, message: str) -> str {
@@ -143,7 +146,7 @@ def:pub Monitor -> JsxElement {
             scan_mode: str = evt.data.mode or "replay";
             switched = scan_mode != mode;
             mode = scan_mode;
-            if scan_mode == "replay" and evt.data.as_of {
+            if scan_mode != "live" and evt.data.as_of {
                 as_of = evt.data.as_of;
             }
             if switched and not replaying {
@@ -251,7 +254,7 @@ def:pub Monitor -> JsxElement {
         }
         error = "";
         running = True;
-        res = await start_scan(as_of if mode == "replay" else "", pace, use_llm, mode);
+        res = await start_scan(as_of if mode != "live" else "", pace, use_llm, mode);
         if res.status == "busy" {
             error = "A check is already running. You're seeing that one.";
         } elif res.status == "failed" {
@@ -266,6 +269,9 @@ def:pub Monitor -> JsxElement {
         }
         clear_scan_log();
         mode = m;
+        if m in DEFAULT_AS_OF {
+            as_of = DEFAULT_AS_OF[m];
+        }
         current = "";
         visited = [];
         skipped = [];
@@ -333,8 +339,8 @@ def:pub Monitor -> JsxElement {
                     <p className="story-tag">Example story</p>
                     <h1>Would {name or "Anthony"} have known in time?</h1>
                     <p className="lead">
-                        This replays what the government published in 2024 and 2025, so you can see when ClearHorizon
-                        would have raised the alarm and how much warning it would have given.
+                        This replays Anthony's real 2026 story (real Congress bills, an El Peruano decree and PRONABEC's call)
+                        as published on each date, so you can see when ClearHorizon would have raised the alarm and how much warning it would have given.
                     </p>
                 </div>
             } else {
@@ -448,7 +454,7 @@ def:pub Monitor -> JsxElement {
                         {(
                             "Press the button above. Each source we read and each document we find will appear here as it happens."
                             if mode == "live"
-                            else "Pick a date and press the button. Each step appears here as it happens. Tip: try Jun 2024 first (all quiet), then Sep 2024."
+                            else "Pick a date and press the button. Each step appears here as it happens. Tip: try Dec 2025 first, then May 2026."
                         )}
                     </p>
                 }}
@@ -557,7 +563,7 @@ def:pub Monitor -> JsxElement {
                             {(
                                 "When a new official document about something you track could hurt your plan, the alert shows up here with what you can do."
                                 if mode == "live"
-                                else "Try \"Jun 2024\" to see a quiet check, then \"Sep 2024\": the week after the 2025 budget bill was published."
+                                else "Try \"Dec 2025\", then \"May 2026\": the call window has passed and Congress asks to fund the beca. Then \"Sep 2026\": the call opens with 20 places."
                             )}
                         </p>
                     </div>

@@ -5,7 +5,7 @@ description = "ClearHorizon: an early-warning civic monitor that alerts people w
 default-app = "web"
 jac-version = "==0.39.1"
 
-# Three apps over one shared core/ (the diffwalker layout):
+# Three apps over one shared core/:
 #   web    - the server (every endpoint, the @schedule monitor) plus the browser UI
 #   mobile - a mobUI (React Native) client of the same server
 #   cli    - runs the same walker in-process from a terminal

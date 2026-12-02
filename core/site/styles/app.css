@@ -169,7 +169,7 @@ details > summary .muted { font-weight: 400; font-size: 15px; }
 .level-idle  { color: var(--idle);  background: var(--idle-soft);  border-color: var(--idle-line); }
 .level-idle .level-icon  { background: var(--idle); }
 
-/* ---------- mode switch (real updates / 2024 example) ---------- */
+/* ---------- mode switch (real updates / 2026 example) ---------- */
 .mode-switch {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   background: var(--sunk); border: 1px solid var(--line); border-radius: 16px; padding: 6px;

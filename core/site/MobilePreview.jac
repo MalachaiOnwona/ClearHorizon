@@ -17,7 +17,7 @@ def:pub MobilePreview -> JsxElement {
                 phone also shows up on the website, and the other way round.
             </p>
             <ul className="phone-points">
-                <li><strong>Check</strong>: play the 2024 example and follow each step as it happens.</li>
+                <li><strong>Check</strong>: play the 2026 example and follow each step as it happens.</li>
                 <li><strong>Alert</strong>: your latest alert, with the budget comparison and official sources.</li>
                 <li><strong>To-do</strong>: the next steps you can take, ticked off as you go.</li>
             </ul>

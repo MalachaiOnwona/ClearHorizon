@@ -98,7 +98,7 @@ def:pub AlertCard(alert: AlertView, compact: bool = False, on_change: any = None
                             </em>
                         </span>
                     </div>
-                    <p className="money-note">Money set aside for new awards in the program. Figures in the 2024 example are illustrative.</p>
+                    <p className="money-note">Money set aside for new awards in the program. Figures in the example are illustrative.</p>
                 </div>
             }}
         </section>

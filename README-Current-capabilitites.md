@@ -11,7 +11,7 @@ jac run web                                      # http://localhost:8000 (Monito
 ```
 
 - **Watches page:** type a concern, uncheck "draft by llm" to try the offline rules, click **Draft the watch**, review the form, then **Save and start watching**.
-- **Monitor page:** pick *Replay 2024-25* (Sep 2024 → CRITICAL, 191 days of warning) or *Live sources*, then **Run the walker**.
+- **Monitor page:** pick *Replay 2026* (May 2026 → WARNING, 108 days before the Fall 2026 term) or *Live sources*, then **Run the walker**.
 
 Command line (it keeps **its own graph**, separate from the web server's):
 
@@ -19,7 +19,7 @@ Command line (it keeps **its own graph**, separate from the web server's):
 jac run cli -- watch add "I'm a teacher: alert me if Congress plans to reduce my salary" --no-llm
 jac run cli -- watches                       # list watches and their ids
 jac run cli -- watch pause|resume|rm <id>
-jac run cli -- scan --as-of 2024-09-05       # replay
+jac run cli -- scan --as-of 2026-05-15       # replay
 jac run cli -- scan --mode live --no-llm     # fetch El Peruano, gob.pe, Congreso, then analyze
 jac run cli -- alerts                        # alerts with next steps
 jac run cli -- reset [--live-docs]           # clear alerts and runs (watches stay)
@@ -46,7 +46,7 @@ python3 -I core/adapters.py                  # hit each live source directly
   - gob.pe legal-norms pages for 15 institutions (PRONABEC, MINEDU, MINSA, ONP, MEF…)
   - Congreso's bills API
 - **Manual:** "Run the walker," which shows each step on screen.
-- **Replay mode:** re-runs the 2024–25 scholarship-cut story to answer "would Anthony have known in time?"
+- **Replay mode:** re-runs Anthony's real 2026 story (the call that didn't open in the spring, then opened late with 20 places) to answer "would Anthony have known in time?"
 
 **Workflow C: act on an alert** (Alerts page)
 - Each alert has a risk level (WATCH / WARNING / CRITICAL), a plain summary, evidence, and links to the official documents.
@@ -101,7 +101,7 @@ So the AI is a **quality layer**. It understands open-ended topics, cuts false a
 ## 4. Is it a good tool for the world?
 
 **Where it helps**
-- People affected by a budget decision usually find out too late, when the scholarship call never opens. A publication can appear months earlier, and the replay showed 191 days of warning. That gap is real, especially for people who don't read the official gazette.
+- People affected by a budget decision usually find out too late, when the scholarship call never opens. A publication can appear months earlier: in the 2026 replay, a Congress bill flagged the stalled call 108 days before classes started. That gap is real, especially for people who don't read the official gazette.
 - The next steps (a transparency request, the right committee) turn worry into actions someone can actually take.
 - It runs without the AI model, which makes it cheap, predictable and auditable. That matters for a civic tool.
 

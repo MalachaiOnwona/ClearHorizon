@@ -133,10 +133,12 @@ node Alert(CommonsNode) {
         created: float = 0.0,
         updated: float = 0.0,
         status: str = "new",
-        mode: str = "replay";
+        mode: str = "replay",
+        plan_seen: str = "";
 }
 
 sem Alert = "An early warning that a public decision threatens the user's plan.";
+sem Alert.plan_seen = "The plan, plan deadline, watch concern and key date the alert's next steps were written for; a change to any of them on a later scan rewrites the steps.";
 sem Alert.mode = "replay: raised from the historical replay set; live: raised from documents fetched from the official channels.";
 
 node ActionableNextStep(CommonsNode) {
