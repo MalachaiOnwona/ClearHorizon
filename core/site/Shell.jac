@@ -1,7 +1,8 @@
 import from "react" { useEffect }
 import from "@jac/runtime" { Link, Outlet, useLocation }
 import from core.site.live { start_live, on_live }
-import from core.site.toast { Toaster }
+import from core.api { unseen_alerts }
+import from core.site.toast { Toaster, notify, set_alert_mode }
 
 glob NAV: list[dict[str, str]] = [
          {"to": "/", "label": "Overview", "icon": "home"},
@@ -48,7 +49,7 @@ def is_on(path: str, to: str) -> bool {
     return path == to if to == "/" else path.startswith(to);
 }
 
-def NavLinks(path: str, cls: str) -> JsxElement {
+def NavLinks(path: str, cls: str, unseen: int = 0) -> JsxElement {
     <nav className={cls} aria-label="Main">
         {for item in NAV {
             <Link
@@ -57,7 +58,12 @@ def NavLinks(path: str, cls: str) -> JsxElement {
                 className={"nav-item" + (" is-on" if is_on(path, item["to"]) else "")}
                 aria-current={"page" if is_on(path, item["to"]) else None}
             >
-                <NavIcon name={item["icon"]}/>
+                <span className="nav-icon-wrap">
+                    <NavIcon name={item["icon"]}/>
+                    {if item["to"] == "/alerts" and unseen > 0 {
+                        <span className="nav-badge" aria-label={str(unseen) + " new"}>{str(unseen) if unseen < 10 else "9+"}</span>
+                    }}
+                </span>
                 <span>{item["label"]}</span>
             </Link>
         }}
@@ -65,7 +71,29 @@ def NavLinks(path: str, cls: str) -> JsxElement {
 }
 
 def:pub Shell -> JsxElement {
-    has status: str = "connecting";
+    has status: str = "connecting",
+        unseen: int = 0;
+
+    async def refresh_unseen {
+        try {
+            unseen = await unseen_alerts(int(Date.now()));
+        } except Exception { }
+    }
+
+    def announce_new(data: any) {
+        fresh: list[str] = data.new_headlines or [];
+        if not fresh {
+            return;
+        }
+        set_alert_mode(data.mode or "");
+        where = " in the example" if data.mode == "replay" else "";
+        if len(fresh) == 1 {
+            head = fresh[0] if len(fresh[0]) <= 140 else fresh[0][:137] + "…";
+            notify("New alert" + where + ": " + head, "alert");
+        } else {
+            notify(str(len(fresh)) + " new alerts" + where + ". Open Alerts to see them.", "alert");
+        }
+    }
     loc = useLocation();
     path = loc["pathname"] or "/";
 
@@ -77,10 +105,16 @@ def:pub Shell -> JsxElement {
                         status = evt.status;
                     } elif evt.kind == "hello" {
                         status = "live";
+                    } elif evt.kind == "scan_done" {
+                        announce_new(evt.data);
+                        refresh_unseen();
+                    } elif evt.kind == "alerts_seen" or evt.kind == "reset" or evt.kind == "watches" {
+                        refresh_unseen();
                     }
                 }
             );
             start_live();
+            refresh_unseen();
             return lambda { off(); };
         },
         []
@@ -93,7 +127,7 @@ def:pub Shell -> JsxElement {
                     <Logo/>
                     <span className="wordmark-name">ClearHorizon</span>
                 </Link>
-                <NavLinks path={path} cls="topnav"/>
+                <NavLinks path={path} cls="topnav" unseen={unseen}/>
                 <span
                     className={"conn conn-" + status}
                     title={"Updates appear on this page as they happen" if status == "live" else "Trying to reconnect to the server"}
@@ -121,6 +155,6 @@ def:pub Shell -> JsxElement {
                 </p>
             </div>
         </footer>
-        <NavLinks path={path} cls="tabbar"/>
+        <NavLinks path={path} cls="tabbar" unseen={unseen}/>
     </div>
 }

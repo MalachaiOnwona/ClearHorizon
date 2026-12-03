@@ -1,6 +1,7 @@
 import from "react" { useEffect }
 import from "@jac/runtime" { Link }
-import from core.api { Snapshot, snapshot }
+import from core.api { Snapshot, snapshot, mark_alerts_seen }
+import from core.site.toast { take_alert_mode }
 import from core.site.live { on_live }
 import from core.site.AlertCard { AlertCard }
 import from core.site.plain {
@@ -30,7 +31,10 @@ def:pub AlertsPage -> JsxElement {
         lambda {
             off = on_live(
                 lambda (evt: any) {
-                    if evt.kind == "scan_done" or evt.kind == "reset" {
+                    if evt.kind == "scan_done" {
+                        reload();
+                        mark_alerts_seen();
+                    } elif evt.kind == "reset" {
                         reload();
                     }
                 }
@@ -41,7 +45,12 @@ def:pub AlertsPage -> JsxElement {
     );
 
     async can with entry {
-        await reload();
+        focus = take_alert_mode();
+        if focus {
+            mode = focus;
+        }
+        await reload(focus);
+        await mark_alerts_seen();
     }
 
     alerts = snap.alerts if snap else [];

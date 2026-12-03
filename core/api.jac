@@ -524,6 +524,23 @@ def:pub save_person(name: str, profile: str, plan: str, plan_deadline: str) -> b
     return ok;
 }
 
+"""How many alerts the person hasn't seen yet: the badge on the Alerts tab."""
+def:pub unseen_alerts(nonce: int) -> int {
+    return len([a for a in all_alerts() if not a.seen]);
+}
+
+"""The person opened the Alerts page: every alert counts as seen."""
+def:pub mark_alerts_seen -> int {
+    fresh = [a for a in all_alerts() if not a.seen];
+    for a in fresh {
+        a.seen = True;
+    }
+    if fresh {
+        emit("alerts_seen", {"count": len(fresh)});
+    }
+    return len(fresh);
+}
+
 def:pub set_step_done(step_id: str, done: bool) -> bool {
     s = find_step(step_id);
     if s is None {
