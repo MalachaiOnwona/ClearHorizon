@@ -1,5 +1,5 @@
-import from core.site.Monitor { Monitor }
+import from core.site.OverviewPage { OverviewPage }
 
 def:pub page -> JsxPage {
-    return <Monitor/>;
+    return <OverviewPage/>;
 }

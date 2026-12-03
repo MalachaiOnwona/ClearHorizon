@@ -8,6 +8,7 @@ glob NAV: list[dict[str, str]] = [
          {"to": "/", "label": "Overview", "icon": "home"},
          {"to": "/plan", "label": "My plan", "icon": "plan"},
          {"to": "/watches", "label": "What I'm tracking", "icon": "track"},
+         {"to": "/check", "label": "Run a check", "icon": "check"},
          {"to": "/alerts", "label": "Alerts", "icon": "bell"}
      ];
 
@@ -20,6 +21,11 @@ def NavIcon(name: str) -> JsxElement {
             <g>
                 <path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21.5H7A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/>
                 <path d="M9 9h6M9 13h6M9 17h3.5"/>
+            </g>
+        } elif name == "check" {
+            <g>
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M10 8.5v7l5.5-3.5Z"/>
             </g>
         } elif name == "track" {
             <g>

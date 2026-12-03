@@ -87,13 +87,13 @@ def:pub AlertsPage -> JsxElement {
                             We haven't found anything in the official sources that threatens what you track. That
                             only covers what has been published so far, so keep your list up to date.
                         </p>
-                        <p><Link to="/" className="btn btn-primary">Check now on the overview</Link></p>
+                        <p><Link to="/check" className="btn btn-primary">Run a check now</Link></p>
                     </div>
                 } else {
                     <div>
                         <h2>The example hasn't been run yet</h2>
-                        <p>Run the 2026 example on the overview page to see the alert it would have raised.</p>
-                        <p><Link to="/" className="btn btn-primary">Go to the example</Link></p>
+                        <p>Run the 2026 example on the "Run a check" page to see the alert it would have raised.</p>
+                        <p><Link to="/check" className="btn btn-primary">Go to the example</Link></p>
                     </div>
                 }}
             </section>

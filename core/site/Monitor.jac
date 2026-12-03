@@ -320,29 +320,14 @@ def:pub Monitor -> JsxElement {
     name = snap.person.name if snap and snap.person.name else "";
 
     <div className="page overview">
-        <section className="how-it-works" aria-label="How ClearHorizon works">
-            <div className="how-step">
-                <span className="how-num">1</span>
-                <div>
-                    <strong>Tell us what you rely on</strong>
-                    <span>A scholarship, a salary, a pension, a program…</span>
-                </div>
-            </div>
-            <div className="how-step">
-                <span className="how-num">2</span>
-                <div>
-                    <strong>We read the official sources</strong>
-                    <span>El Peruano, gob.pe and Congress, every {str(every_h)} hours</span>
-                </div>
-            </div>
-            <div className="how-step">
-                <span className="how-num">3</span>
-                <div>
-                    <strong>You get an alert and a to-do list</strong>
-                    <span>If something published could hurt your plan</span>
-                </div>
-            </div>
-        </section>
+        <div className="page-intro">
+            <h1>Run a check</h1>
+            <p className="lead">
+                Ask ClearHorizon to read the official sources now and watch each step as it happens. Use the example
+                to replay Anthony's 2026 story, or your real updates for today's publications.
+            </p>
+        </div>
+
 
         <ModeSwitch mode={mode} on_pick={pick_mode} disabled={running}/>
 
