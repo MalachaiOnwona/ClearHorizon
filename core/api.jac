@@ -52,7 +52,7 @@ import from core.replay { REPLAY_POINTS }
 They are `def:pub`: ClearHorizon has one person (no accounts yet), so everything lives
 on the shared commons graph and anyone who can reach the server can watch the walker and
 edit the watches. Per-user watches (each person's plan on their own root) are a
-`def:protect` switch away, as in diffwalker.
+`def:protect` switch away.
 """
 obj GraphNode {
     has id: str = "",

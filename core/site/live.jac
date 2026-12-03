@@ -1,4 +1,4 @@
-"""Browser side of the live bus (diffwalker's core/site/live.jac without accounts):
+"""Browser side of the live bus (no accounts):
 one SSE connection per tab to `/function/live`, fanned out to subscribers."""
 glob NL: str = chr(10),
      _seq: list[int] = [0],

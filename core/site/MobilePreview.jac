@@ -1,30 +1,33 @@
 import from core.native.ClearHorizonMobile { ClearHorizonMobile }
 
-"""The mobUI phone app, live, inside a phone frame (react-native-web), next to the web view
-of the same graph: start a walk on the phone and the Monitor page animates it too."""
+"""The phone app, live, inside a phone frame (react-native-web). It talks to the same
+server, so a check started on the phone shows up on every open web page too."""
 def PhoneFrame(children: any = None) -> JsxElement {
-    <div className="phone">
-        <div className="phone-notch"></div>
-        <div className="phone-screen">{children}</div>
+    <div className="handset">
+        <div className="handset-screen">{children}</div>
     </div>
 }
 
 def:pub MobilePreview -> JsxElement {
-    <div className="mobile-page">
-        <div className="mobile-copy">
-            <p className="eyebrow">mobile app · mobUI</p>
-            <h1>The same walker, in your pocket</h1>
-            <p className="lede">
-                This is the real <code>mobile</code> app of the workspace (React Native views, rendered here through
-                react-native-web). It talks to the same server and the same graph: run the walker on the phone and every
-                open Monitor page animates the walk; when the six-hourly monitor runs, its steps stream onto the phone.
+    <div className="page phone-page">
+        <div className="phone-copy">
+            <h1>ClearHorizon on your phone</h1>
+            <p className="lead">
+                The phone app shows the same information as this website. Try it right here: anything you do on the
+                phone also shows up on the website, and the other way round.
             </p>
-            <ul className="mobile-points">
-                <li><strong>Walk</strong> - replay the case and follow the walker trail as it moves.</li>
-                <li><strong>Alert</strong> - the latest warning, with the budget comparison and its sources.</li>
-                <li><strong>Plan</strong> - actionable next steps you can tick off.</li>
+            <ul className="phone-points">
+                <li><strong>Check</strong>: play the 2026 example and follow each step as it happens.</li>
+                <li><strong>Alert</strong>: your latest alert, with the budget comparison and official sources.</li>
+                <li><strong>To-do</strong>: the next steps you can take, ticked off as you go.</li>
             </ul>
-            <p className="muted">Native build: <code>jac run --dev mobile</code> (Expo) or <code>jac run --dev --platform web mobile</code>.</p>
+            <details className="more">
+                <summary>For developers: run it on a real phone</summary>
+                <p className="muted small">
+                    <code>jac run --dev mobile</code> opens a browser preview; with Expo Go on the same network use
+                    <code>JAC_SERVE_HOST=0.0.0.0 jac run --dev --platform auto mobile</code>.
+                </p>
+            </details>
         </div>
         <PhoneFrame>
             <ClearHorizonMobile/>

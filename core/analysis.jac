@@ -6,7 +6,7 @@ import unicodedata;
 
 """Budget-drop analysis.
 
-Two layers, as in diffwalker's review pipeline:
+Two layers:
 
 1. `budget_delta` is deterministic: it lines the watched program's budget lines up by
    fiscal year and computes the drop. Those numbers are the facts an alert reports.
@@ -108,7 +108,7 @@ obj NextStepDraft {
 
 sem NextStepDraft.title = "Imperative, under 12 words.";
 sem NextStepDraft.detail = "One or two sentences with the concrete institution, instrument or channel to use.";
-sem NextStepDraft.when = "When to do it relative to the person's deadline, e.g. 'this week' or 'before 30 Nov 2024'.";
+sem NextStepDraft.when = "When to do it relative to the person's deadline, e.g. 'this week' or 'before 13 Nov 2026'.";
 
 """Line the program's budget figures up by fiscal year and compare the watched year with the latest earlier one."""
 def budget_delta(watch_year: int, docs: list[DocBrief]) -> BudgetDelta {
@@ -228,12 +228,14 @@ obj TextSignal {
 sem TextSignal = "A live publication whose summary names the watched topic and contains a threat phrase.";
 
 """Every live document that names the topic (`terms`) and carries a threat phrase, the
-strongest first. `threat_terms` are the watch's own phrases and count as strong."""
-def text_signals(docs: list[DocBrief], terms: list[str], threat_terms: list[str]) -> list[TextSignal] {
+strongest first. `threat_terms` are the watch's own phrases and count as strong.
+`include_replay` also reads replay documents (the replay set is real publications
+summarised as text, like live ones)."""
+def text_signals(docs: list[DocBrief], terms: list[str], threat_terms: list[str], include_replay: bool = False) -> list[TextSignal] {
     out: list[TextSignal] = [];
     strong = [t for t in threat_terms if fold(t).strip()] + STRONG_THREATS;
     for d in docs {
-        if d.provenance != "live" {
+        if d.provenance != "live" and not include_replay {
             continue;
         }
         text = d.title + " " + d.excerpt;
@@ -480,49 +482,95 @@ def committee_for(sector: str) -> str {
     return BUDGET_COMMITTEE;
 }
 
-"""The vetted 2024-25 steps of the demo scholarship case."""
+"""The vetted steps of the replay watch (Anthony's real 2026 story), by where the call stands
+on `as_of`: not open yet, open for applications, or closed and awaiting results. Dates
+are PRONABEC's published schedule for the 2026 call."""
 def demo_next_steps(as_of: str) -> list[NextStepDraft] {
-    vote_open = as_of < "2024-11-30" if as_of else False;
-    return [
+    day = as_of or "9999-12-31";
+    if day < "2026-09-01" {
+        return [
+            NextStepDraft(
+                kind=StepKind.LEGAL,
+                title="Ask PRONABEC in writing when the 2026 call opens",
+                detail="File an access-to-information request under Ley N° 27806 asking whether the Beca Generación del Bicentenario 2026 call is financed and when it will open; the written reply documents the delay.",
+                when="this week"
+            ),
+            NextStepDraft(
+                kind=StepKind.ADVOCACY,
+                title="Back the bills that would fund the call",
+                detail="Write to the Comisión de Educación, Juventud y Deporte supporting the bills that guarantee the beca's execution and funding (e.g. Proyecto de Ley 14569/2025-CR), with your admission letter as an example of who is waiting.",
+                when="this month"
+            ),
+            NextStepDraft(
+                kind=StepKind.BACKUP_FUNDING,
+                title="Secure backup funding for the first year",
+                detail="Apply now to foundations, the university's fellowships and assistantships (GSI/GSRA) and external awards, so the Fall 2026 start does not depend on the call opening.",
+                when="before your enrolment deposit"
+            ),
+            NextStepDraft(
+                kind=StepKind.PLAN,
+                title="Plan to apply later for the remaining years",
+                detail="The call lets studies start between 1 Jul 2026 and 31 Dec 2027, so a late call can still fund later years of the programme: keep your documents ready.",
+                when="ongoing"
+            )
+        ];
+    }
+    if day <= "2026-11-13" {
+        left = 0;
+        try {
+            left = (datetime.date(2026, 11, 13) - datetime.date.fromisoformat(day)).days;
+        } except Exception {
+            left = 0;
+        }
+        return [
+            NextStepDraft(
+                kind=StepKind.PLAN,
+                title="Apply before 13 Nov 2026, 23:59",
+                detail="Only 20 scholarships this year: submit the application on PRONABEC's portal early in the 30 Oct - 13 Nov window rather than on the last day.",
+                when=(str(left) + " days left: " if left > 0 else "") + "before 13 Nov 2026"
+            ),
+            NextStepDraft(
+                kind=StepKind.PLAN,
+                title="Gather the documents the bases require",
+                detail="Admission letter, transcripts, ID and the forms listed in the bases (RDE N° 149-2026-MINEDU/VMGI-PRONABEC); check your university is on the eligible list.",
+                when="this week"
+            ),
+            NextStepDraft(
+                kind=StepKind.LEGAL,
+                title="Watch for observations during subsanación",
+                detail="Between 3 and 24 Nov 2026 PRONABEC can ask you to correct your file; check the portal and your email so an observation does not disqualify you.",
+                when="3 - 24 Nov 2026"
+            ),
+            NextStepDraft(
+                kind=StepKind.BACKUP_FUNDING,
+                title="Keep your backup funding in place",
+                detail="With 20 places for the whole country, keep the foundation support and university funding active until the results are out.",
+                when="until 15 Dec 2026"
+            )
+        ];
+    }
+    after = [
         NextStepDraft(
-            kind=StepKind.LEGAL,
-            title="Ask PRONABEC in writing whether a 2025 call is financed",
-            detail="File an access-to-information request under Ley N° 27806 (Transparencia y Acceso a la Información Pública); the entity must answer within the legal deadline, and the reply documents the gap.",
-            when="this week"
+            kind=StepKind.PLAN,
+            title="Check the results on 15 Dec 2026",
+            detail="PRONABEC publishes the selected candidates on 15 Dec 2026; if selected, accept the scholarship between 16 and 21 Dec 2026.",
+            when="15 - 21 Dec 2026"
         ),
         NextStepDraft(
-            kind=StepKind.ADVOCACY,
-            title=(
-                "Press the budget committee to restore the line before the vote"
-                if vote_open
-                else "Press for a supplementary credit to fund the call"
-            ),
-            detail=(
-                "Write to the Comisión de Presupuesto y Cuenta General de la República and the Comisión de Educación with the figures; Congress must approve the budget by 30 November."
-                if vote_open
-                else "Ask MINEDU and the Comisión de Educación to finance the call through a supplementary credit or a budget transfer, and coordinate with other admitted applicants."
-            ),
-            when="before 30 Nov 2024" if vote_open else "this month"
-        ),
-        NextStepDraft(
             kind=StepKind.LEGAL,
-            title="File a complaint with the Defensoría del Pueblo",
-            detail="Report that a published scholarship programme was left unfunded after applicants committed to its requirements; the Defensoría can request information from MINEDU.",
-            when="within 2 weeks"
+            title="Answer any pending observation by 24 Nov",
+            detail="If PRONABEC observed your file, the subsanación phase closes on 24 Nov 2026; keep proof of what you submitted.",
+            when="by 24 Nov 2026"
         ),
         NextStepDraft(
             kind=StepKind.BACKUP_FUNDING,
-            title="Apply for university funding and assistantships",
-            detail="Ask the admitting department about fellowships, GSI/GSRA appointments and tuition waivers, and look at external awards such as Fulbright (Comisión Fulbright Perú) and OAS scholarships.",
-            when="now - deadlines are months ahead"
-        ),
-        NextStepDraft(
-            kind=StepKind.PLAN,
-            title="Ask the university about deferring admission one year",
-            detail="Request a deferral in writing before the enrolment deposit deadline, so the admission survives if funding returns in the next budget.",
-            when="before the deposit deadline"
+            title="Line up second-year funding in case you are not selected",
+            detail="Renew the foundation support and ask your department about assistantships for the 2027-28 year before the results.",
+            when="before 15 Dec 2026"
         )
     ];
+    # the correction step only while the subsanación phase is still open
+    return [x for x in after if day <= "2026-11-24" or not x.title.startswith("Answer any pending")];
 }
 
 """Next steps that hold for any watch in Peru: the institutions come from the watch."""

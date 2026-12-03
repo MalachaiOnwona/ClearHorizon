@@ -1,14 +1,16 @@
 import from "react" { useEffect }
+import from "@jac/runtime" { Link }
 import from core.api { Snapshot, snapshot }
 import from core.site.live { on_live }
 import from core.site.AlertCard { AlertCard }
-
-def when(ts: float) -> str {
-    if ts <= 0 {
-        return "";
-    }
-    d = new(Date, ts * 1000);
-    return d.toISOString()[0:16].replace("T", " ") + " UTC";
+import from core.site.plain {
+    LevelBadge,
+    ModeSwitch,
+    alert_levels,
+    level_meaning,
+    nice_date,
+    nice_time,
+    trigger_name
 }
 
 def:pub AlertsPage -> JsxElement {
@@ -42,49 +44,102 @@ def:pub AlertsPage -> JsxElement {
         await reload();
     }
 
-    <div className="alerts-page">
-        <div className="page-head">
+    alerts = snap.alerts if snap else [];
+    <div className="page">
+        <div className="page-intro">
             <h1>Alerts</h1>
-            <p className="muted">Every warning the monitor raised, newest first, with the evidence and the official channel behind it.</p>
-            <div className="chips">
-                <button className={"chip" + (" is-on" if mode == "replay" else "")} onClick={lambda { pick_mode("replay"); }}>Replay alerts</button>
-                <button className={"chip" + (" is-on" if mode == "live" else "")} onClick={lambda { pick_mode("live"); }}>Live alerts</button>
-            </div>
+            <p className="lead">
+                When an official document could affect something you track, it appears here with what it means for
+                you and what you can do about it. Newest first.
+            </p>
         </div>
-        <div className="alerts-grid">
-            <div className="alerts-col">
-                {if snap and not snap.alerts {
-                    <div className="panel empty">No alerts yet. Run the walker from the Monitor page.</div>
+
+        <ModeSwitch mode={mode} on_pick={pick_mode}/>
+
+        <section className="card level-key" aria-labelledby="key-title">
+            <h2 id="key-title">What the alert levels mean</h2>
+            <ul>
+                {for lv in alert_levels() {
+                    <li key={lv}>
+                        <LevelBadge status={lv}/>
+                        <span>{level_meaning(lv)}</span>
+                    </li>
                 }}
-                {if snap {
-                    for a in snap.alerts {
-                        <AlertCard key={a.id} alert={a} on_change={reload}/>
-                    }
+            </ul>
+        </section>
+
+        {if snap and not alerts {
+            <section className="card empty-state">
+                <div className="empty-icon" aria-hidden="true">✓</div>
+                {if mode == "live" {
+                    <div>
+                        <h2>No alerts right now</h2>
+                        <p>
+                            We haven't found anything in the official sources that threatens what you track. That
+                            only covers what has been published so far, so keep your list up to date.
+                        </p>
+                        <p><Link to="/" className="btn btn-primary">Check now on the overview</Link></p>
+                    </div>
+                } else {
+                    <div>
+                        <h2>The example hasn't been run yet</h2>
+                        <p>Run the 2026 example on the overview page to see the alert it would have raised.</p>
+                        <p><Link to="/" className="btn btn-primary">Go to the example</Link></p>
+                    </div>
                 }}
-            </div>
-            <aside className="panel runs">
-                <h2>Scan history</h2>
-                <table className="runs-table">
-                    <thead>
-                        <tr><th>When</th><th>Trigger</th><th>Mode</th><th>As of</th><th>Steps</th><th>Alerts</th><th>Analysis</th></tr>
-                    </thead>
-                    <tbody>
-                        {if snap {
-                            for r in snap.runs {
+            </section>
+        }}
+        {if not snap {
+            <p className="loading">Loading your alerts…</p>
+        }}
+
+        <div className="alert-stack">
+            {for a in alerts {
+                <AlertCard key={a.id} alert={a} on_change={reload}/>
+            }}
+        </div>
+
+        {if snap and snap.runs {
+            <details className="card history">
+                <summary>Check history <span className="muted">({str(len(snap.runs))} checks)</span></summary>
+                <div className="table-scroll">
+                    <table className="history-table">
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>Started by</th>
+                                <th>What was checked</th>
+                                <th>Alerts</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {for r in snap.runs {
                                 <tr key={r.id}>
-                                    <td>{when(r.started)}</td>
-                                    <td><span className={"trig tr-" + r.trigger}>{r.trigger}</span></td>
-                                    <td title={r.error}>{r.mode + (" (+" + str(r.fetched) + ")" if r.mode == "live" else "")}</td>
-                                    <td className="mono">{r.as_of}</td>
-                                    <td>{str(r.steps)}</td>
+                                    <td>{nice_time(r.started)}</td>
+                                    <td>{trigger_name(r.trigger)}</td>
+                                    <td title={r.error}>
+                                        {(
+                                            "Real updates · " + str(r.fetched) + " new document(s)"
+                                            if r.mode == "live"
+                                            else "Example as of " + nice_date(r.as_of)
+                                        )}
+                                    </td>
                                     <td>{str(r.alerts)}</td>
-                                    <td>{r.analyzed_by or r.status}</td>
+                                    <td>
+                                        {(
+                                            ("Reviewed by AI" if r.analyzed_by == "llm" else "Built-in rules")
+                                            if r.analyzed_by
+                                            else r.status
+                                        )}
+                                        {" · " + str(r.steps) + " steps"}
+                                    </td>
                                 </tr>
-                            }
-                        }}
-                    </tbody>
-                </table>
-            </aside>
-        </div>
+                            }}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        }}
     </div>
 }

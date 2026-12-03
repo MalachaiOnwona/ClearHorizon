@@ -15,13 +15,13 @@ glob COLS: dict[str, int] = {
          "step": 6
      },
      COL_TITLES: list[str] = [
-         "System core",
-         "User",
-         "Topic",
-         "Government sources",
-         "Publications",
+         "Start",
+         "Your plan",
+         "What you track",
+         "Official sources",
+         "Documents",
          "Alert",
-         "Actionable next steps"
+         "What you can do"
      ],
      GAP_X: int = 196,
      GAP_Y: int = 60,
@@ -118,7 +118,7 @@ def:pub WalkerGraph(
             className={"walker-graph" + (" is-running" if running else "")}
             viewBox={"0 0 " + str(width) + " " + str(height)}
             role="img"
-            aria-label="ClearHorizon graph with the monitoring walker"
+            aria-label="Map of the check: your plan, what you track, the official sources, documents read and any alert"
         >
             {for (i, title) in enumerate(COL_TITLES) {
                 <text

@@ -154,7 +154,7 @@ def add_watch(request: str, use_llm: bool) -> int {
 def show_alerts -> int {
     alerts = all_alerts();
     if not alerts {
-        print("No alerts. Run `jac run cli -- scan --as-of 2024-09-05`.");
+        print("No alerts. Run `jac run cli -- scan --as-of 2026-05-15`.");
         return 0;
     }
     for a in alerts {
@@ -185,7 +185,7 @@ def main(argv: list[str]) -> int {
     scan.add_argument("--as-of", dest="as_of", `default="", help="replay date (YYYY-MM-DD); default today");
     scan.add_argument("--pace", `type=float, `default=0.0, help="pause per node, seconds");
     scan.add_argument("--no-llm", dest="no_llm", action="store_true", help="rules only, no model calls");
-    scan.add_argument("--mode", choices=["replay", "live"], `default="replay", help="replay the 2024-25 case, or fetch and read the live official channels");
+    scan.add_argument("--mode", choices=["replay", "live"], `default="replay", help="replay Anthony's real 2026 story, or fetch and read the live official channels");
     sub.add_parser("fetch", help="fetch live documents for every active watch from El Peruano, gob.pe and Congreso (no scan)");
     sub.add_parser("watches", help="list the watches and their profiles");
     watch = sub.add_parser("watch", help="add, remove, pause or resume a watch");
