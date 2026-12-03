@@ -1,6 +1,7 @@
 import from "react" { useEffect }
 import from "@jac/runtime" { Link, Outlet, useLocation }
 import from core.site.live { start_live, on_live }
+import from core.site.toast { Toaster }
 
 glob NAV: list[dict[str, str]] = [
          {"to": "/", "label": "Overview", "icon": "home"},
@@ -105,6 +106,7 @@ def:pub Shell -> JsxElement {
         <main className="main">
             <Outlet/>
         </main>
+        <Toaster/>
         <footer className="footer">
             <div className="footer-inner">
                 <p>

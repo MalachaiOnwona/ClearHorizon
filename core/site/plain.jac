@@ -210,3 +210,33 @@ def:pub Field(label: str, hint: str, children: any) -> JsxElement {
         }}
     </label>
 }
+
+"""A styled yes/no question in a dialog, for actions that can't be undone."""
+def:pub ConfirmDialog(
+    title: str,
+    message: str,
+    confirm_label: str,
+    on_confirm: any,
+    on_cancel: any,
+    busy: bool = False
+) -> JsxElement {
+    <div
+        className="modal-backdrop confirm-backdrop"
+        onClick={lambda (e: any) { if e.target == e.currentTarget and not busy { on_cancel.call(None); } }}
+        onKeyDown={lambda (e: any) { if e.key == "Escape" and not busy { on_cancel.call(None); } }}
+    >
+        <div className="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+            <section className="card confirm-card">
+                <div className="confirm-icon" aria-hidden="true">!</div>
+                <h2 id="confirm-title">{title}</h2>
+                <p id="confirm-msg" className="muted">{message}</p>
+                <div className="actions">
+                    <button className="btn btn-quiet" autoFocus={True} onClick={lambda { on_cancel.call(None); }} disabled={busy}>Cancel</button>
+                    <button className="btn btn-danger-solid" onClick={lambda { on_confirm.call(None); }} disabled={busy}>
+                        {"Working…" if busy else confirm_label}
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+}

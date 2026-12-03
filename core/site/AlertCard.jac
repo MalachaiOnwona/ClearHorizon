@@ -1,4 +1,5 @@
 import from core.api { AlertView, StepView, set_step_done }
+import from core.site.toast { notify }
 import from core.site.plain { LevelBadge, level_meaning, step_kind_name, nice_date, plain_text }
 
 def:pub soles(x: float) -> str {
@@ -28,7 +29,16 @@ def StepRow(step: StepView, on_toggle: any) -> JsxElement {
 
     async def toggle {
         done = not done;
-        await set_step_done(step.id, done);
+        try {
+            ok = await set_step_done(step.id, done);
+        } except Exception {
+            ok = False;
+        }
+        if not ok {
+            done = not done;
+            notify("We couldn't update that step. Please try again.", "bad");
+            return;
+        }
         if on_toggle {
             on_toggle.call(None);
         }

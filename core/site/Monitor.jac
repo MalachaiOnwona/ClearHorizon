@@ -10,6 +10,7 @@ import from core.api {
     reset_demo
 }
 import from core.site.live { on_live, scan_log, clear_scan_log }
+import from core.site.toast { notify }
 import from core.site.WalkerGraph { WalkerGraph }
 import from core.site.AlertCard { AlertCard }
 import from core.site.plain {
@@ -284,7 +285,19 @@ def:pub Monitor -> JsxElement {
         if running {
             return;
         }
-        await reset_demo(mode);
+        try {
+            n = await reset_demo(mode);
+        } except Exception {
+            n = -2;
+        }
+        if n == -1 {
+            notify("A check is running right now. Clear the results when it finishes.", "bad");
+            return;
+        } elif n < 0 {
+            notify("We couldn't clear the results. Check that the server is running and try again.", "bad");
+            return;
+        }
+        notify("The example results were cleared." if mode == "replay" else "Your alerts were cleared.");
         clear_scan_log();
         current = "";
         visited = [];

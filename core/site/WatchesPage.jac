@@ -1,5 +1,4 @@
 import from "react" { useEffect }
-import from "@jac/runtime" { Link }
 import from core.api {
     WatchesView,
     WatchView,
@@ -10,7 +9,8 @@ import from core.api {
     remove_watch
 }
 import from core.site.live { on_live }
-import from core.site.plain { LevelBadge, ago, kind_name, nice_date, Field }
+import from core.site.plain { LevelBadge, ago, kind_name, nice_date, Field, ConfirmDialog }
+import from core.site.toast { notify }
 
 """The setup screen: say what to track, review what ClearHorizon drafts from it (by AI, or
 by the built-in topic rules), and save it. The person's plan has its own page (PlanPage)."""
@@ -88,7 +88,7 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
             error = "Something went wrong and it wasn't saved. Please try again.";
             return;
         }
-        on_done.call(None, saved.id);
+        on_done.call(None, saved.id, saved.title or title);
     }
 
     <section className="card watch-form" aria-labelledby="wf-title">
@@ -194,22 +194,42 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
 }
 
 def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
-    has busy: bool = False;
+    has busy: bool = False,
+        confirming: bool = False;
 
     async def toggle {
         busy = True;
-        await pause_watch(w.id, not w.active);
+        resume = not w.active;
+        try {
+            ok = await pause_watch(w.id, resume);
+        } except Exception {
+            ok = False;
+        }
         busy = False;
+        if ok {
+            notify(("\"" + w.title + "\" is being checked again.") if resume else ("\"" + w.title + "\" is paused. We won't check it until you resume it."));
+        } else {
+            notify("We couldn't " + ("resume" if resume else "pause") + " \"" + w.title + "\". Please try again.", "bad");
+        }
         on_change.call(None);
     }
 
     async def remove {
-        if not window.confirm("Stop tracking \"" + w.title + "\" and delete its documents and alerts?") {
-            return;
-        }
         busy = True;
-        await remove_watch(w.id);
+        try {
+            n = await remove_watch(w.id);
+        } except Exception {
+            n = 0;
+        }
         busy = False;
+        confirming = False;
+        if n > 0 {
+            notify("\"" + w.title + "\" was removed.");
+        } elif n < 0 {
+            notify("A check is running right now. Try again when it finishes.", "bad");
+        } else {
+            notify("We couldn't remove \"" + w.title + "\". Please try again.", "bad");
+        }
         on_change.call(None);
     }
 
@@ -264,9 +284,19 @@ def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
             <button className="btn btn-quiet" onClick={lambda { on_edit.call(None, w); }} disabled={busy}>Edit</button>
             <button className="btn btn-quiet" onClick={toggle} disabled={busy}>{"Pause tracking" if w.active else "Resume tracking"}</button>
             {if w.origin != "seed" {
-                <button className="btn btn-quiet btn-danger" onClick={remove} disabled={busy}>Delete</button>
+                <button className="btn btn-quiet btn-danger" onClick={lambda { confirming = True; }} disabled={busy}>Delete</button>
             }}
         </div>
+        {if confirming {
+            <ConfirmDialog
+                title={"Stop tracking \"" + w.title + "\"?"}
+                message="Its documents and alerts will be deleted too. This can't be undone."
+                confirm_label="Yes, delete it"
+                on_confirm={remove}
+                on_cancel={lambda { confirming = False; }}
+                busy={busy}
+            />
+        }}
     </article>
 }
 
@@ -281,7 +311,6 @@ def:pub WatchesPage -> JsxElement {
         edit_key: int = 0,
         edit_author: str = "",
         edit_notes: str = "",
-        flash: str = "",
         error: str = "";
 
     async def reload {
@@ -317,7 +346,6 @@ def:pub WatchesPage -> JsxElement {
         }
         drafting = True;
         error = "";
-        flash = "";
         res = await draft_watch_from_text(request, use_llm);
         drafting = False;
         if not res.watch.title and not res.watch.keywords {
@@ -342,7 +370,6 @@ def:pub WatchesPage -> JsxElement {
         edit_author = "";
         edit_notes = "";
         edit_key = edit_key + 1;
-        flash = "";
     }
 
     def open_new {
@@ -350,7 +377,6 @@ def:pub WatchesPage -> JsxElement {
         editing = None;
         request = "";
         error = "";
-        flash = "";
     }
 
     def close_dialog {
@@ -362,12 +388,16 @@ def:pub WatchesPage -> JsxElement {
         error = "";
     }
 
-    async def done(saved_id: str) {
+    async def done(saved_id: str, name: str = "") {
         was_new = editing is not None and not editing.id;
         editing = None;
         creating = False;
         if saved_id {
-            flash = "Saved! We'll include it in the next automatic check, or you can check right away from the overview." if was_new else "Your changes are saved.";
+            notify(
+                ("New tracking created: \"" + name + "\". It's included in the next check.")
+                if was_new
+                else ("Your changes to \"" + name + "\" were saved.")
+            );
             request = "";
         }
         await reload();
@@ -383,12 +413,6 @@ def:pub WatchesPage -> JsxElement {
                 alert you if something could put it at risk.
             </p>
         </div>
-
-        {if flash {
-            <div className="notice notice-good" role="status">
-                {flash}{" "}<Link to="/">Go to the overview →</Link>
-            </div>
-        }}
 
         {if view and not items {
             <section className="card empty-state tracking-empty">
