@@ -119,6 +119,12 @@ presentation if a tick could interrupt the replay demo. Static schedules are dis
 `web/main.jac`. They run as the internal `__system__` user, which is why the commons archetypes declare
 `__jac_access__` (WRITE): otherwise what the scheduler writes would be invisible to anonymous viewers.
 
+## Contributing
+
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the project is
+organised, which kind of change goes where (most new topics need no code; a new website
+needs an adapter), and how to open a pull request.
+
 ## Caveats
 
 - **Replay documents are real, summarised.** The bills, the decree and the PRONABEC call are real
