@@ -3,19 +3,17 @@ import from "@jac/runtime" { Link }
 import from core.api {
     WatchesView,
     WatchView,
-    PersonView,
     watches,
     draft_watch_from_text,
     save_watch,
     pause_watch,
-    remove_watch,
-    save_person
+    remove_watch
 }
 import from core.site.live { on_live }
-import from core.site.plain { LevelBadge, ago, kind_name, nice_date }
+import from core.site.plain { LevelBadge, ago, kind_name, nice_date, Field }
 
 """The setup screen: say what to track, review what ClearHorizon drafts from it (by AI, or
-by the built-in topic rules), save it, and keep the person's situation current."""
+by the built-in topic rules), and save it. The person's plan has its own page (PlanPage)."""
 glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program", "regulation"],
      EXAMPLES: list[str] = [
          "I am interested in Beca Generación del Bicentenario 2026",
@@ -25,16 +23,6 @@ glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program
 
 def split_list(text: str) -> list[str] {
     return [x.strip() for x in text.split(",") if x.strip()];
-}
-
-def Field(label: str, hint: str, children: any) -> JsxElement {
-    <label className="field">
-        <span className="field-label">{label}</span>
-        {children}
-        {if hint {
-            <span className="field-hint">{hint}</span>
-        }}
-    </label>
 }
 
 """The full watch profile, editable. `watch.id` empty = a new watch."""
@@ -201,45 +189,6 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
             <button className="btn btn-primary" onClick={submit} disabled={saving}>
                 {"Saving…" if saving else ("Save changes" if watch.id else "Save and start tracking")}
             </button>
-        </div>
-    </section>
-}
-
-def PersonForm(person: PersonView, on_saved: any) -> JsxElement {
-    has name: str = person.name,
-        profile: str = person.profile,
-        plan: str = person.plan,
-        deadline: str = person.plan_deadline,
-        saved: bool = False;
-
-    async def submit {
-        await save_person(name, profile, plan, deadline);
-        saved = True;
-        on_saved.call(None);
-    }
-
-    <section className="card person-form" aria-labelledby="pf-title">
-        <h2 id="pf-title">About you</h2>
-        <p className="muted">We read every document with your situation in mind, so alerts explain what it means for you.</p>
-        <div className="form-grid">
-            <Field label="Your name" hint="">
-                <input value={name} onChange={lambda (e: ChangeEvent) { name = e.target.value; saved = False; }}/>
-            </Field>
-            <Field label="Your plan's deadline" hint="When you need everything in place, for all the things you track.">
-                <input type="date" value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
-            </Field>
-            <Field label="A little about you" hint="e.g. student in Lima, teacher in Cusco, caring for a grandparent.">
-                <textarea rows={2} value={profile} onChange={lambda (e: ChangeEvent) { profile = e.target.value; saved = False; }}></textarea>
-            </Field>
-            <Field label="Your plan" hint="What you're trying to achieve and what it depends on.">
-                <textarea rows={3} value={plan} onChange={lambda (e: ChangeEvent) { plan = e.target.value; saved = False; }}></textarea>
-            </Field>
-        </div>
-        <div className="actions">
-            {if saved {
-                <span className="saved-note" role="status">✓ Saved</span>
-            }}
-            <button className="btn btn-primary" onClick={submit}>Save</button>
         </div>
     </section>
 }
@@ -489,10 +438,6 @@ def:pub WatchesPage -> JsxElement {
                 <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
             }}
         </div>
-
-        {if view {
-            <PersonForm key={"pf-" + str(loads > 0)} person={view.person} on_saved={reload}/>
-        }}
 
         <details className="card how-decide">
             <summary>How does ClearHorizon decide what's a threat?</summary>

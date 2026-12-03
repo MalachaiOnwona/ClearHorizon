@@ -4,6 +4,7 @@ import from core.site.live { start_live, on_live }
 
 glob NAV: list[dict[str, str]] = [
          {"to": "/", "label": "Overview", "icon": "home"},
+         {"to": "/plan", "label": "My plan", "icon": "plan"},
          {"to": "/watches", "label": "What I'm tracking", "icon": "track"},
          {"to": "/alerts", "label": "Alerts", "icon": "bell"}
      ];
@@ -13,6 +14,11 @@ def NavIcon(name: str) -> JsxElement {
     <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
         {if name == "home" {
             <path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/>
+        } elif name == "plan" {
+            <g>
+                <path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21.5H7A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/>
+                <path d="M9 9h6M9 13h6M9 17h3.5"/>
+            </g>
         } elif name == "track" {
             <g>
                 <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>

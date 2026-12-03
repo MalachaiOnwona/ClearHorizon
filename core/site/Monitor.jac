@@ -353,6 +353,7 @@ def:pub Monitor -> JsxElement {
                 <div className="plan-quote">
                     <span className="plan-label">{(name + "'s plan") if name else "Your plan"}</span>
                     <p>{snap.person.plan}</p>
+                    <Link to="/plan" className="plan-edit">Update my plan →</Link>
                 </div>
             }}
             {if not snap {

@@ -199,3 +199,14 @@ def:pub trigger_name(trigger: str) -> str {
     }
     return trigger.capitalize() if trigger else "";
 }
+
+"""A labelled form field with an optional hint under it."""
+def:pub Field(label: str, hint: str, children: any) -> JsxElement {
+    <label className="field">
+        <span className="field-label">{label}</span>
+        {children}
+        {if hint {
+            <span className="field-hint">{hint}</span>
+        }}
+    </label>
+}
