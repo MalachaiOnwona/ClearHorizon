@@ -470,3 +470,23 @@ details.why ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 
   .money-value { grid-column: 2; }
   .btn-big { width: 100%; }
 }
+
+/* ---------- tracking page: list first, create/edit in a dialog ---------- */
+.tracking-empty { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.tracking-empty > div { flex: 1; min-width: 220px; }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(14, 26, 43, 0.45);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 48px 16px; overflow-y: auto;
+}
+.modal { position: relative; width: min(100%, 820px); }
+.modal > .card { box-shadow: 0 24px 60px -20px rgba(14, 26, 43, 0.45); }
+.modal-close {
+  position: absolute; top: 12px; right: 14px; z-index: 1;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: var(--sunk); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.modal-close:hover { background: var(--line); }
+@media (max-width: 720px) {
+  .modal-backdrop { padding: 16px 8px; }
+}

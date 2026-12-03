@@ -276,6 +276,7 @@ def:pub WatchesPage -> JsxElement {
         request: str = "",
         use_llm: bool = True,
         drafting: bool = False,
+        creating: bool = False,
         editing: WatchView | None = None,
         edit_key: int = 0,
         edit_author: str = "",
@@ -342,12 +343,29 @@ def:pub WatchesPage -> JsxElement {
         edit_notes = "";
         edit_key = edit_key + 1;
         flash = "";
-        window.scrollTo({"top": 0, "behavior": "smooth"});
+    }
+
+    def open_new {
+        creating = True;
+        editing = None;
+        request = "";
+        error = "";
+        flash = "";
+    }
+
+    def close_dialog {
+        if drafting {
+            return;
+        }
+        creating = False;
+        editing = None;
+        error = "";
     }
 
     async def done(saved_id: str) {
         was_new = editing is not None and not editing.id;
         editing = None;
+        creating = False;
         if saved_id {
             flash = "Saved! We'll include it in the next automatic check, or you can check right away from the overview." if was_new else "Your changes are saved.";
             request = "";
@@ -366,78 +384,101 @@ def:pub WatchesPage -> JsxElement {
             </p>
         </div>
 
-        {if not editing {
-            <section className="card ask-card" aria-labelledby="ask-title">
-                <h2 id="ask-title"><label htmlFor="ask">What do you want to keep an eye on?</label></h2>
-                <p className="muted">Write it the way you'd say it. Name the program, law or benefit if you know it.</p>
-                <textarea
-                    id="ask"
-                    className="ask"
-                    rows={3}
-                    placeholder="e.g. My daughter is applying for Beca 18 next year"
-                    value={request}
-                    onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
-                ></textarea>
-                <div className="suggestions">
-                    <span className="muted">Or try:</span>
-                    {for ex in EXAMPLES {
-                        <button key={ex} className="suggestion" onClick={lambda { request = ex; }}>{ex}</button>
-                    }}
-                </div>
-                <label className="option">
-                    <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
-                    <span>
-                        <strong>Let AI set it up</strong>
-                        <span className="option-hint">
-                            {(
-                                "Best for unusual topics. Without it we use our built-in list of common topics (scholarships, teachers, pensions, health…)."
-                                if view and view.llm
-                                else "AI isn't set up on this server, so we'll use our built-in list of common topics (scholarships, teachers, pensions, health…)."
-                            )}
-                        </span>
-                    </span>
-                </label>
-                <div className="actions">
-                    <button className="btn btn-quiet" onClick={by_hand}>I'll fill it in myself</button>
-                    <button className="btn btn-primary" onClick={draft} disabled={drafting or not request.strip()}>
-                        {"Setting it up…" if drafting else "Set it up for me"}
-                    </button>
-                </div>
-                <p className="muted small">You'll see and can change all the details before anything is saved.</p>
-                {if error {
-                    <div className="notice notice-error" role="alert">{error}</div>
-                }}
-            </section>
-        }}
-
         {if flash {
             <div className="notice notice-good" role="status">
                 {flash}{" "}<Link to="/">Go to the overview →</Link>
             </div>
         }}
 
-        {if editing {
-            <WatchForm
-                key={"wf-" + str(edit_key)}
-                watch={editing}
-                drafted_by={edit_author}
-                notes={edit_notes}
-                slugs={slugs}
-                on_done={done}
-            />
+        {if view and not items {
+            <section className="card empty-state tracking-empty">
+                <div className="empty-icon" aria-hidden="true">＋</div>
+                <div>
+                    <h2>You're not tracking anything yet</h2>
+                    <p className="muted">Add a scholarship, a salary, a pension or a program you depend on. It takes a minute.</p>
+                </div>
+                <button className="btn btn-primary" onClick={open_new}>Track something new</button>
+            </section>
+        } elif view {
+            <div className="section-head">
+                <h2>{"You're tracking " + str(len(items)) + (" thing" if len(items) == 1 else " things")}</h2>
+                <button className="btn btn-primary" onClick={open_new}>＋ Track something new</button>
+            </div>
+            <div className="tracked-grid">
+                {for w in items {
+                    <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
+                }}
+            </div>
+        } elif error {
+            <div className="notice notice-error" role="alert">{error}</div>
+        } else {
+            <p className="loading">Loading…</p>
         }}
 
-        <div className="section-head">
-            <h2>{("You're tracking " + str(len(items)) + (" thing" if len(items) == 1 else " things")) if items else "Nothing tracked yet"}</h2>
-        </div>
-        {if view and not items {
-            <p className="muted">Add your first one above. It takes a minute.</p>
+        {if creating or editing {
+            <div
+                className="modal-backdrop"
+                onClick={lambda (e: any) { if e.target == e.currentTarget { close_dialog(); } }}
+                onKeyDown={lambda (e: any) { if e.key == "Escape" { close_dialog(); } }}
+            >
+                <div className="modal" role="dialog" aria-modal="true" aria-label={("Edit " + editing.title) if editing and editing.id else "Track something new"}>
+                    <button className="modal-close" aria-label="Close" onClick={close_dialog} disabled={drafting}>×</button>
+                    {if editing {
+                        <WatchForm
+                            key={"wf-" + str(edit_key)}
+                            watch={editing}
+                            drafted_by={edit_author}
+                            notes={edit_notes}
+                            slugs={slugs}
+                            on_done={done}
+                        />
+                    } else {
+                        <section className="card ask-card" aria-labelledby="ask-title">
+                            <h2 id="ask-title"><label htmlFor="ask">What do you want to keep an eye on?</label></h2>
+                            <p className="muted">Write it the way you'd say it. Name the program, law or benefit if you know it.</p>
+                            <textarea
+                                id="ask"
+                                className="ask"
+                                rows={3}
+                                autoFocus={True}
+                                placeholder="e.g. My daughter is applying for Beca 18 next year"
+                                value={request}
+                                onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
+                            ></textarea>
+                            <div className="suggestions">
+                                <span className="muted">Or try:</span>
+                                {for ex in EXAMPLES {
+                                    <button key={ex} className="suggestion" onClick={lambda { request = ex; }}>{ex}</button>
+                                }}
+                            </div>
+                            <label className="option">
+                                <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
+                                <span>
+                                    <strong>Let AI set it up</strong>
+                                    <span className="option-hint">
+                                        {(
+                                            "Best for unusual topics. Without it we use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                                            if view and view.llm
+                                            else "AI isn't set up on this server, so we'll use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                                        )}
+                                    </span>
+                                </span>
+                            </label>
+                            <div className="actions">
+                                <button className="btn btn-quiet" onClick={by_hand} disabled={drafting}>I'll fill it in myself</button>
+                                <button className="btn btn-primary" onClick={draft} disabled={drafting or not request.strip()}>
+                                    {"Setting it up…" if drafting else "Set it up for me"}
+                                </button>
+                            </div>
+                            <p className="muted small">You'll see and can change all the details before anything is saved.</p>
+                            {if error {
+                                <div className="notice notice-error" role="alert">{error}</div>
+                            }}
+                        </section>
+                    }}
+                </div>
+            </div>
         }}
-        <div className="tracked-grid">
-            {for w in items {
-                <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
-            }}
-        </div>
 
         <details className="card how-decide">
             <summary>How does ClearHorizon decide what's a threat?</summary>
