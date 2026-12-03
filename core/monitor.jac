@@ -798,6 +798,8 @@ walker:priv HorizonScan {
         fetched: int = 0,
         errors: list[str] = [],
         raised: list[str] = [],
+        created_alerts: list[str] = [],
+        created_headlines: list[str] = [],
         analyzed_by: str = "",
         seen: list[str] = [],
         delivered: int = 0,
@@ -998,8 +1000,11 @@ walker:priv HorizonScan {
                 created=now(),
                 updated=now(),
                 mode=self.mode,
-                plan_seen=context
+                plan_seen=context,
+                seen=False
             );
+            self.created_alerts.append(alert.id);
+            self.created_headlines.append(alert.headline);
             here +>:Raised:+> alert;
             u = find_user(self.user_id);
             if u {
@@ -1073,6 +1078,8 @@ walker:priv HorizonScan {
                 "as_of": self.as_of,
                 "mode": self.mode,
                 "alerts": self.raised,
+                "new_alerts": self.created_alerts,
+                "new_headlines": self.created_headlines,
                 "fetched": self.fetched,
                 "errors": self.errors,
                 "steps": self.steps,

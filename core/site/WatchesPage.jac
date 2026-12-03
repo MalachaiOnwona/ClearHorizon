@@ -1,21 +1,19 @@
 import from "react" { useEffect }
-import from "@jac/runtime" { Link }
 import from core.api {
     WatchesView,
     WatchView,
-    PersonView,
     watches,
     draft_watch_from_text,
     save_watch,
     pause_watch,
-    remove_watch,
-    save_person
+    remove_watch
 }
 import from core.site.live { on_live }
-import from core.site.plain { LevelBadge, ago, kind_name, nice_date }
+import from core.site.plain { LevelBadge, ago, kind_name, nice_date, Field, ConfirmDialog }
+import from core.site.toast { notify }
 
 """The setup screen: say what to track, review what ClearHorizon drafts from it (by AI, or
-by the built-in topic rules), save it, and keep the person's situation current."""
+by the built-in topic rules), and save it. The person's plan has its own page (PlanPage)."""
 glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program", "regulation"],
      EXAMPLES: list[str] = [
          "I am interested in Beca Generación del Bicentenario 2026",
@@ -25,16 +23,6 @@ glob KINDS: list[str] = ["scholarship", "salary", "pension", "benefit", "program
 
 def split_list(text: str) -> list[str] {
     return [x.strip() for x in text.split(",") if x.strip()];
-}
-
-def Field(label: str, hint: str, children: any) -> JsxElement {
-    <label className="field">
-        <span className="field-label">{label}</span>
-        {children}
-        {if hint {
-            <span className="field-hint">{hint}</span>
-        }}
-    </label>
 }
 
 """The full watch profile, editable. `watch.id` empty = a new watch."""
@@ -100,7 +88,7 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
             error = "Something went wrong and it wasn't saved. Please try again.";
             return;
         }
-        on_done.call(None, saved.id);
+        on_done.call(None, saved.id, saved.title or title);
     }
 
     <section className="card watch-form" aria-labelledby="wf-title">
@@ -205,62 +193,43 @@ def WatchForm(watch: WatchView, drafted_by: str, notes: str, slugs: list[str], o
     </section>
 }
 
-def PersonForm(person: PersonView, on_saved: any) -> JsxElement {
-    has name: str = person.name,
-        profile: str = person.profile,
-        plan: str = person.plan,
-        deadline: str = person.plan_deadline,
-        saved: bool = False;
-
-    async def submit {
-        await save_person(name, profile, plan, deadline);
-        saved = True;
-        on_saved.call(None);
-    }
-
-    <section className="card person-form" aria-labelledby="pf-title">
-        <h2 id="pf-title">About you</h2>
-        <p className="muted">We read every document with your situation in mind, so alerts explain what it means for you.</p>
-        <div className="form-grid">
-            <Field label="Your name" hint="">
-                <input value={name} onChange={lambda (e: ChangeEvent) { name = e.target.value; saved = False; }}/>
-            </Field>
-            <Field label="Your plan's deadline" hint="When you need everything in place, for all the things you track.">
-                <input type="date" value={deadline} onChange={lambda (e: ChangeEvent) { deadline = e.target.value; saved = False; }}/>
-            </Field>
-            <Field label="A little about you" hint="e.g. student in Lima, teacher in Cusco, caring for a grandparent.">
-                <textarea rows={2} value={profile} onChange={lambda (e: ChangeEvent) { profile = e.target.value; saved = False; }}></textarea>
-            </Field>
-            <Field label="Your plan" hint="What you're trying to achieve and what it depends on.">
-                <textarea rows={3} value={plan} onChange={lambda (e: ChangeEvent) { plan = e.target.value; saved = False; }}></textarea>
-            </Field>
-        </div>
-        <div className="actions">
-            {if saved {
-                <span className="saved-note" role="status">✓ Saved</span>
-            }}
-            <button className="btn btn-primary" onClick={submit}>Save</button>
-        </div>
-    </section>
-}
-
 def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
-    has busy: bool = False;
+    has busy: bool = False,
+        confirming: bool = False;
 
     async def toggle {
         busy = True;
-        await pause_watch(w.id, not w.active);
+        resume = not w.active;
+        try {
+            ok = await pause_watch(w.id, resume);
+        } except Exception {
+            ok = False;
+        }
         busy = False;
+        if ok {
+            notify(("\"" + w.title + "\" is being checked again.") if resume else ("\"" + w.title + "\" is paused. We won't check it until you resume it."));
+        } else {
+            notify("We couldn't " + ("resume" if resume else "pause") + " \"" + w.title + "\". Please try again.", "bad");
+        }
         on_change.call(None);
     }
 
     async def remove {
-        if not window.confirm("Stop tracking \"" + w.title + "\" and delete its documents and alerts?") {
-            return;
-        }
         busy = True;
-        await remove_watch(w.id);
+        try {
+            n = await remove_watch(w.id);
+        } except Exception {
+            n = 0;
+        }
         busy = False;
+        confirming = False;
+        if n > 0 {
+            notify("\"" + w.title + "\" was removed.");
+        } elif n < 0 {
+            notify("A check is running right now. Try again when it finishes.", "bad");
+        } else {
+            notify("We couldn't remove \"" + w.title + "\". Please try again.", "bad");
+        }
         on_change.call(None);
     }
 
@@ -315,9 +284,19 @@ def WatchCard(w: WatchView, on_edit: any, on_change: any) -> JsxElement {
             <button className="btn btn-quiet" onClick={lambda { on_edit.call(None, w); }} disabled={busy}>Edit</button>
             <button className="btn btn-quiet" onClick={toggle} disabled={busy}>{"Pause tracking" if w.active else "Resume tracking"}</button>
             {if w.origin != "seed" {
-                <button className="btn btn-quiet btn-danger" onClick={remove} disabled={busy}>Delete</button>
+                <button className="btn btn-quiet btn-danger" onClick={lambda { confirming = True; }} disabled={busy}>Delete</button>
             }}
         </div>
+        {if confirming {
+            <ConfirmDialog
+                title={"Stop tracking \"" + w.title + "\"?"}
+                message="Its documents and alerts will be deleted too. This can't be undone."
+                confirm_label="Yes, delete it"
+                on_confirm={remove}
+                on_cancel={lambda { confirming = False; }}
+                busy={busy}
+            />
+        }}
     </article>
 }
 
@@ -327,11 +306,11 @@ def:pub WatchesPage -> JsxElement {
         request: str = "",
         use_llm: bool = True,
         drafting: bool = False,
+        creating: bool = False,
         editing: WatchView | None = None,
         edit_key: int = 0,
         edit_author: str = "",
         edit_notes: str = "",
-        flash: str = "",
         error: str = "";
 
     async def reload {
@@ -367,7 +346,6 @@ def:pub WatchesPage -> JsxElement {
         }
         drafting = True;
         error = "";
-        flash = "";
         res = await draft_watch_from_text(request, use_llm);
         drafting = False;
         if not res.watch.title and not res.watch.keywords {
@@ -392,15 +370,34 @@ def:pub WatchesPage -> JsxElement {
         edit_author = "";
         edit_notes = "";
         edit_key = edit_key + 1;
-        flash = "";
-        window.scrollTo({"top": 0, "behavior": "smooth"});
     }
 
-    async def done(saved_id: str) {
+    def open_new {
+        creating = True;
+        editing = None;
+        request = "";
+        error = "";
+    }
+
+    def close_dialog {
+        if drafting {
+            return;
+        }
+        creating = False;
+        editing = None;
+        error = "";
+    }
+
+    async def done(saved_id: str, name: str = "") {
         was_new = editing is not None and not editing.id;
         editing = None;
+        creating = False;
         if saved_id {
-            flash = "Saved! We'll include it in the next automatic check, or you can check right away from the overview." if was_new else "Your changes are saved.";
+            notify(
+                ("New tracking created: \"" + name + "\". It's included in the next check.")
+                if was_new
+                else ("Your changes to \"" + name + "\" were saved.")
+            );
             request = "";
         }
         await reload();
@@ -417,81 +414,94 @@ def:pub WatchesPage -> JsxElement {
             </p>
         </div>
 
-        {if not editing {
-            <section className="card ask-card" aria-labelledby="ask-title">
-                <h2 id="ask-title"><label htmlFor="ask">What do you want to keep an eye on?</label></h2>
-                <p className="muted">Write it the way you'd say it. Name the program, law or benefit if you know it.</p>
-                <textarea
-                    id="ask"
-                    className="ask"
-                    rows={3}
-                    placeholder="e.g. My daughter is applying for Beca 18 next year"
-                    value={request}
-                    onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
-                ></textarea>
-                <div className="suggestions">
-                    <span className="muted">Or try:</span>
-                    {for ex in EXAMPLES {
-                        <button key={ex} className="suggestion" onClick={lambda { request = ex; }}>{ex}</button>
+        {if view and not items {
+            <section className="card empty-state tracking-empty">
+                <div className="empty-icon" aria-hidden="true">＋</div>
+                <div>
+                    <h2>You're not tracking anything yet</h2>
+                    <p className="muted">Add a scholarship, a salary, a pension or a program you depend on. It takes a minute.</p>
+                </div>
+                <button className="btn btn-primary" onClick={open_new}>Track something new</button>
+            </section>
+        } elif view {
+            <div className="section-head">
+                <h2>{"You're tracking " + str(len(items)) + (" thing" if len(items) == 1 else " things")}</h2>
+                <button className="btn btn-primary" onClick={open_new}>＋ Track something new</button>
+            </div>
+            <div className="tracked-grid">
+                {for w in items {
+                    <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
+                }}
+            </div>
+        } elif error {
+            <div className="notice notice-error" role="alert">{error}</div>
+        } else {
+            <p className="loading">Loading…</p>
+        }}
+
+        {if creating or editing {
+            <div
+                className="modal-backdrop"
+                onClick={lambda (e: any) { if e.target == e.currentTarget { close_dialog(); } }}
+                onKeyDown={lambda (e: any) { if e.key == "Escape" { close_dialog(); } }}
+            >
+                <div className="modal" role="dialog" aria-modal="true" aria-label={("Edit " + editing.title) if editing and editing.id else "Track something new"}>
+                    <button className="modal-close" aria-label="Close" onClick={close_dialog} disabled={drafting}>×</button>
+                    {if editing {
+                        <WatchForm
+                            key={"wf-" + str(edit_key)}
+                            watch={editing}
+                            drafted_by={edit_author}
+                            notes={edit_notes}
+                            slugs={slugs}
+                            on_done={done}
+                        />
+                    } else {
+                        <section className="card ask-card" aria-labelledby="ask-title">
+                            <h2 id="ask-title"><label htmlFor="ask">What do you want to keep an eye on?</label></h2>
+                            <p className="muted">Write it the way you'd say it. Name the program, law or benefit if you know it.</p>
+                            <textarea
+                                id="ask"
+                                className="ask"
+                                rows={3}
+                                autoFocus={True}
+                                placeholder="e.g. My daughter is applying for Beca 18 next year"
+                                value={request}
+                                onChange={lambda (e: ChangeEvent) { request = e.target.value; }}
+                            ></textarea>
+                            <div className="suggestions">
+                                <span className="muted">Or try:</span>
+                                {for ex in EXAMPLES {
+                                    <button key={ex} className="suggestion" onClick={lambda { request = ex; }}>{ex}</button>
+                                }}
+                            </div>
+                            <label className="option">
+                                <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
+                                <span>
+                                    <strong>Let AI set it up</strong>
+                                    <span className="option-hint">
+                                        {(
+                                            "Best for unusual topics. Without it we use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                                            if view and view.llm
+                                            else "AI isn't set up on this server, so we'll use our built-in list of common topics (scholarships, teachers, pensions, health…)."
+                                        )}
+                                    </span>
+                                </span>
+                            </label>
+                            <div className="actions">
+                                <button className="btn btn-quiet" onClick={by_hand} disabled={drafting}>I'll fill it in myself</button>
+                                <button className="btn btn-primary" onClick={draft} disabled={drafting or not request.strip()}>
+                                    {"Setting it up…" if drafting else "Set it up for me"}
+                                </button>
+                            </div>
+                            <p className="muted small">You'll see and can change all the details before anything is saved.</p>
+                            {if error {
+                                <div className="notice notice-error" role="alert">{error}</div>
+                            }}
+                        </section>
                     }}
                 </div>
-                <label className="option">
-                    <input type="checkbox" checked={use_llm} onChange={lambda (e: ChangeEvent) { use_llm = e.target.checked; }}/>
-                    <span>
-                        <strong>Let AI set it up</strong>
-                        <span className="option-hint">
-                            {(
-                                "Best for unusual topics. Without it we use our built-in list of common topics (scholarships, teachers, pensions, health…)."
-                                if view and view.llm
-                                else "AI isn't set up on this server, so we'll use our built-in list of common topics (scholarships, teachers, pensions, health…)."
-                            )}
-                        </span>
-                    </span>
-                </label>
-                <div className="actions">
-                    <button className="btn btn-quiet" onClick={by_hand}>I'll fill it in myself</button>
-                    <button className="btn btn-primary" onClick={draft} disabled={drafting or not request.strip()}>
-                        {"Setting it up…" if drafting else "Set it up for me"}
-                    </button>
-                </div>
-                <p className="muted small">You'll see and can change all the details before anything is saved.</p>
-                {if error {
-                    <div className="notice notice-error" role="alert">{error}</div>
-                }}
-            </section>
-        }}
-
-        {if flash {
-            <div className="notice notice-good" role="status">
-                {flash}{" "}<Link to="/">Go to the overview →</Link>
             </div>
-        }}
-
-        {if editing {
-            <WatchForm
-                key={"wf-" + str(edit_key)}
-                watch={editing}
-                drafted_by={edit_author}
-                notes={edit_notes}
-                slugs={slugs}
-                on_done={done}
-            />
-        }}
-
-        <div className="section-head">
-            <h2>{("You're tracking " + str(len(items)) + (" thing" if len(items) == 1 else " things")) if items else "Nothing tracked yet"}</h2>
-        </div>
-        {if view and not items {
-            <p className="muted">Add your first one above. It takes a minute.</p>
-        }}
-        <div className="tracked-grid">
-            {for w in items {
-                <WatchCard key={w.id} w={w} on_edit={edit} on_change={reload}/>
-            }}
-        </div>
-
-        {if view {
-            <PersonForm key={"pf-" + str(loads > 0)} person={view.person} on_saved={reload}/>
         }}
 
         <details className="card how-decide">

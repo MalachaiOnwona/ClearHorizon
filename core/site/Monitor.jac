@@ -10,6 +10,7 @@ import from core.api {
     reset_demo
 }
 import from core.site.live { on_live, scan_log, clear_scan_log }
+import from core.site.toast { notify }
 import from core.site.WalkerGraph { WalkerGraph }
 import from core.site.AlertCard { AlertCard }
 import from core.site.plain {
@@ -284,7 +285,19 @@ def:pub Monitor -> JsxElement {
         if running {
             return;
         }
-        await reset_demo(mode);
+        try {
+            n = await reset_demo(mode);
+        } except Exception {
+            n = -2;
+        }
+        if n == -1 {
+            notify("A check is running right now. Clear the results when it finishes.", "bad");
+            return;
+        } elif n < 0 {
+            notify("We couldn't clear the results. Check that the server is running and try again.", "bad");
+            return;
+        }
+        notify("The example results were cleared." if mode == "replay" else "Your alerts were cleared.");
         clear_scan_log();
         current = "";
         visited = [];
@@ -307,29 +320,14 @@ def:pub Monitor -> JsxElement {
     name = snap.person.name if snap and snap.person.name else "";
 
     <div className="page overview">
-        <section className="how-it-works" aria-label="How ClearHorizon works">
-            <div className="how-step">
-                <span className="how-num">1</span>
-                <div>
-                    <strong>Tell us what you rely on</strong>
-                    <span>A scholarship, a salary, a pension, a program…</span>
-                </div>
-            </div>
-            <div className="how-step">
-                <span className="how-num">2</span>
-                <div>
-                    <strong>We read the official sources</strong>
-                    <span>El Peruano, gob.pe and Congress, every {str(every_h)} hours</span>
-                </div>
-            </div>
-            <div className="how-step">
-                <span className="how-num">3</span>
-                <div>
-                    <strong>You get an alert and a to-do list</strong>
-                    <span>If something published could hurt your plan</span>
-                </div>
-            </div>
-        </section>
+        <div className="page-intro">
+            <h1>Run a check</h1>
+            <p className="lead">
+                Ask ClearHorizon to read the official sources now and watch each step as it happens. Use the example
+                to replay Anthony's 2026 story, or your real updates for today's publications.
+            </p>
+        </div>
+
 
         <ModeSwitch mode={mode} on_pick={pick_mode} disabled={running}/>
 
@@ -353,6 +351,7 @@ def:pub Monitor -> JsxElement {
                 <div className="plan-quote">
                     <span className="plan-label">{(name + "'s plan") if name else "Your plan"}</span>
                     <p>{snap.person.plan}</p>
+                    <Link to="/plan" className="plan-edit">Update my plan →</Link>
                 </div>
             }}
             {if not snap {
